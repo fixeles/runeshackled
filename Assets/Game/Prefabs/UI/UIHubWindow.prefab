@@ -225,8 +225,8 @@ GameObject:
   - component: {fileID: 6545788881102779358}
   - component: {fileID: 4702124381988699358}
   - component: {fileID: 474783913934085563}
-  - component: {fileID: 5563347328508570987}
   - component: {fileID: 6143785838939456216}
+  - component: {fileID: 5102001696786284317}
   m_Layer: 5
   m_Name: UIHubWindow
   m_TagString: Untagged
@@ -308,23 +308,6 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
---- !u!114 &5563347328508570987
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1385842832009644178}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e8bd033f5eef46448b06147d39e523a1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cachedTransform: {fileID: 5245618501575924860}
-  canvasGroup: {fileID: 474783913934085563}
-  _armyParent: {fileID: 3963687921293444231}
-  _currencyParent: {fileID: 4699435623084584085}
-  _buttonsProvider: {fileID: 6143785838939456216}
 --- !u!114 &6143785838939456216
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -342,6 +325,23 @@ MonoBehaviour:
     - Key: Start
       Value: {fileID: 3946905610637722344}
     keyCollision: 0
+--- !u!114 &5102001696786284317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1385842832009644178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8bd033f5eef46448b06147d39e523a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI.UIHubWindow
+  cachedTransform: {fileID: 5245618501575924860}
+  canvasGroup: {fileID: 474783913934085563}
+  _armyParent: {fileID: 3963687921293444231}
+  _currencyParent: {fileID: 4699435623084584085}
+  _buttonsProvider: {fileID: 6143785838939456216}
 --- !u!1 &1822873702835736086
 GameObject:
   m_ObjectHideFlags: 0
@@ -5118,7 +5118,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &4320725779904943624
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -5164,6 +5164,7 @@ ParticleSystemRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -5195,7 +5196,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!222 &2285196231381372045
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10004,7 +10004,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &2408656014490323733
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -10050,6 +10050,7 @@ ParticleSystemRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -10081,7 +10082,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!222 &7764559958918452752
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10367,6 +10367,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -10505,6 +10506,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -15525,7 +15527,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &4906844891573056127
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -15571,6 +15573,7 @@ ParticleSystemRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -15602,7 +15605,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!222 &800521083855795798
 CanvasRenderer:
   m_ObjectHideFlags: 0

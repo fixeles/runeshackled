@@ -54,8 +54,19 @@ namespace ECS.Components
 
 	public struct HealthComponent
 	{
+		public event Action<float, float> HealthChangedEvent;
 		public float MaxHealth;
-		public float CurrentHealth;
+		private float _currentHealth;
+
+		public float CurrentHealth
+		{
+			readonly get => _currentHealth;
+			set
+			{
+				_currentHealth = value;
+				HealthChangedEvent?.Invoke(_currentHealth, MaxHealth);
+			}
+		}
 	}
 
 	public struct HasTargetComponent

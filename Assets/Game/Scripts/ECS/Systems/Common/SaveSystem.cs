@@ -3,7 +3,7 @@ using Leopotam.EcsLite;
 using UnityEngine;
 using VContainer;
 
-namespace ECS.Systems
+namespace ECS.Systems.Common
 {
 	public class SaveSystem : IEcsPostDestroySystem, IEcsRunSystem
 	{

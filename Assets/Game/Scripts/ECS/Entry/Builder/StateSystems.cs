@@ -14,6 +14,7 @@ namespace ECS.Entry.Builder
 			systems
 				.Add(CreateSystem<AppInitState>())
 				.Add(CreateSystem<HubState>())
+				.Add(CreateSystem<BattleState>())
 				.Add(CreateSystem<HubBuilder>())
 				.Add(CreateSystem<IAppStateMachine>());
 		}
