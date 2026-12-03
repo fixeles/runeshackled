@@ -14,6 +14,7 @@ namespace ECS.Systems.Battle
 	public class CombatUnitInitSystem : IEcsRunSystem
 	{
 		private readonly EcsFilter _filter;
+		private readonly EcsFilter _playerFilter;
 		private readonly EcsWorld _world;
 		private readonly IObjectPool _objectPool;
 		private readonly CMS _cms;
@@ -25,6 +26,7 @@ namespace ECS.Systems.Battle
 			_objectPool = objectPool;
 			_cms = cms;
 			_filter = _world.Filter<UnitId>().Inc<InitRequest>().End();
+			_playerFilter = _world.Filter<PlayerTeam>().Inc<PositionComponent>().End();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -36,7 +38,12 @@ namespace ECS.Systems.Battle
 
 				var follower = _objectPool.Get<NavigationFollower>(id.ToString());
 				_world.GetPool<MonoReference<NavigationFollower>>().Add(entity).Reference = follower;
-				_world.GetPool<PositionComponent>().Add(entity).Value = follower.CachedTransform.position;
+				var position = follower.CachedTransform.position;
+				if (_world.GetPool<EnemyTeam>().Has(entity))
+					position = GetEnemySpawnPosition(config, position);
+
+				follower.CachedTransform.position = position;
+				_world.GetPool<PositionComponent>().Add(entity).Value = position;
 
 
 				AddHitable(entity, config, follower);
@@ -44,17 +51,35 @@ namespace ECS.Systems.Battle
 				TryAddAttack(entity, follower);
 				AddLookTracker(entity, config, follower);
 				AddSkills(entity, config);
-				AddNavigation(entity, config);
+				AddNavigation(entity, config, position);
 			}
 		}
 
-		private void AddNavigation(int entity, CombatUnitConfig config)
+		private Vector3 GetEnemySpawnPosition(CombatUnitConfig config, Vector3 fallbackPosition)
+		{
+			foreach (var playerEntity in _playerFilter)
+			{
+				var playerPosition = _world.GetPool<PositionComponent>().Get(playerEntity).Value;
+				var direction = Random.insideUnitCircle.normalized;
+				if (direction.sqrMagnitude == 0)
+					direction = Vector2.right;
+
+				var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
+				return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
+			}
+
+			return fallbackPosition;
+		}
+
+		private void AddNavigation(int entity, CombatUnitConfig config, Vector3 position)
 		{
 			if (config.AgentMoveSpeed <= 0)
 				return;
 
 			var agentComponent = _objectPool.Get<NavigationAgent>();
 			_world.GetPool<MonoReference<NavigationAgent>>().Add(entity).Reference = agentComponent;
+			agentComponent.CachedTransform.position = position;
+			agentComponent.Agent.Warp(position);
 			agentComponent.Agent.acceleration = config.AgentAcceleration;
 			agentComponent.Agent.speed = config.AgentMoveSpeed;
 			agentComponent.Agent.angularSpeed = config.AgentAngularSpeed;
