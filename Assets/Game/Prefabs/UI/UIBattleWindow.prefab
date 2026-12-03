@@ -166,6 +166,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1674059345839417256}
     m_Modifications:
+    - target: {fileID: 274485406838078624, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 274485406838078624, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 173ea82f544b4d659146f965dcc03918, type: 3}
     - target: {fileID: 4930768789073911336, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -246,17 +254,93 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5598780557394444778, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 5598780557394444778, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 5598780557394444778, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 5598780557394444778, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.22000001
+      objectReference: {fileID: 0}
+    - target: {fileID: 5598780557394444778, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5598780557394444778, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: -3.5027
+      objectReference: {fileID: 0}
+    - target: {fileID: 5598780557394444778, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5598780557394444778, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 1.7513
+      objectReference: {fileID: 0}
     - target: {fileID: 5898436871945753658, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
       propertyPath: m_Name
       value: UIProgressBar
       objectReference: {fileID: 0}
+    - target: {fileID: 6065481365975953617, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: inset
+      value: 36
+      objectReference: {fileID: 0}
     - target: {fileID: 7598423339226012241, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
       propertyPath: m_fontSize
-      value: 44.75
+      value: 19.2
       objectReference: {fileID: 0}
     - target: {fileID: 7598423339226012241, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7857861612920403721, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 8e618fd4f1344f3b8e4d8af897a12d20, type: 3}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.34
+      objectReference: {fileID: 0}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -1.1432
+      objectReference: {fileID: 0}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7912450052500323817, guid: 278fab7b1d63a6542824a44f7978e91d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
