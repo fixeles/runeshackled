@@ -1,11 +1,12 @@
 using ECS.Components;
 using ECS.FSM;
 using Leopotam.EcsLite;
+using UnityEngine;
 using VContainer;
 
 namespace ECS.Systems.Battle
 {
-	public class LevelTargetTrackerSystem : IStateUpdate
+	public class LevelTargetTrackerSystem : IStateUpdate, IEcsSystem
 	{
 		private readonly EcsFilter _targetFilter;
 		private readonly IAppStateMachine _stateMachine;
@@ -24,6 +25,7 @@ namespace ECS.Systems.Battle
 			foreach (var _ in _targetFilter)
 				return;
 
+			Debug.LogWarning("Win");
 			_stateMachine.SetState(AppState.PostBattle);
 		}
 	}
