@@ -4,5 +4,6 @@
 	{
 		player,
 		base_enemy,
+		ritualist,
 	}
 }

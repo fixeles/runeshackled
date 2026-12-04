@@ -4,7 +4,6 @@ using ECS.Extensions;
 using ECS.Mono;
 using Enum;
 using FPS.Pool;
-using JetBrains.Collections.Viewable;
 using Leopotam.EcsLite;
 using UnityEngine;
 using VContainer;
@@ -14,7 +13,6 @@ namespace ECS.Systems.Battle
 	public class CombatUnitInitSystem : IEcsRunSystem
 	{
 		private readonly EcsFilter _filter;
-		private readonly EcsFilter _playerFilter;
 		private readonly EcsWorld _world;
 		private readonly IObjectPool _objectPool;
 		private readonly CMS _cms;
@@ -26,7 +24,6 @@ namespace ECS.Systems.Battle
 			_objectPool = objectPool;
 			_cms = cms;
 			_filter = _world.Filter<UnitId>().Inc<InitRequest>().End();
-			_playerFilter = _world.Filter<PlayerTeam>().Inc<PositionComponent>().End();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -38,12 +35,8 @@ namespace ECS.Systems.Battle
 
 				var follower = _objectPool.Get<NavigationFollower>(id.ToString());
 				_world.GetPool<MonoReference<NavigationFollower>>().Add(entity).Reference = follower;
-				var position = follower.CachedTransform.position;
-				if (_world.GetPool<EnemyTeam>().Has(entity))
-					position = GetEnemySpawnPosition(config, position);
-
+				var position = _world.GetPool<PositionComponent>().Get(entity).Value;
 				follower.CachedTransform.position = position;
-				_world.GetPool<PositionComponent>().Add(entity).Value = position;
 
 
 				AddHitable(entity, config, follower);
@@ -53,22 +46,6 @@ namespace ECS.Systems.Battle
 				AddSkills(entity, config);
 				AddNavigation(entity, config, position);
 			}
-		}
-
-		private Vector3 GetEnemySpawnPosition(CombatUnitConfig config, Vector3 fallbackPosition)
-		{
-			foreach (var playerEntity in _playerFilter)
-			{
-				var playerPosition = _world.GetPool<PositionComponent>().Get(playerEntity).Value;
-				var direction = Random.insideUnitCircle.normalized;
-				if (direction.sqrMagnitude == 0)
-					direction = Vector2.right;
-
-				var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
-				return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
-			}
-
-			return fallbackPosition;
 		}
 
 		private void AddNavigation(int entity, CombatUnitConfig config, Vector3 position)

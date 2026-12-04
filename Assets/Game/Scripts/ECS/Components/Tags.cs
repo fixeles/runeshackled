@@ -4,6 +4,8 @@
 
 	public struct EnemyTeam { }
 
+	public struct LevelTarget { }
+
 	public struct SelectedSkill { }
 	
 	public struct AiMovable { }

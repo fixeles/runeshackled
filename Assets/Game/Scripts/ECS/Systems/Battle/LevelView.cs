@@ -1,9 +1,6 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace ECS.Systems.Battle
 {
-	public class LevelView : MonoBehaviour
-	{
-		
-	}
+	public class LevelView : MonoBehaviour { }
 }

@@ -25,4 +25,8 @@ MonoBehaviour:
     <Count>k__BackingField: 20
     <Key>k__BackingField: 
     <PrewarmType>k__BackingField: 0
+  - <Prefab>k__BackingField: {fileID: 6504385700623975809, guid: 6a6160f8e75ebb14093696a5064ddf52, type: 3}
+    <Count>k__BackingField: 10
+    <Key>k__BackingField: ritualist
+    <PrewarmType>k__BackingField: 0
   renamePoolables: 0

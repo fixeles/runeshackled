@@ -21,6 +21,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<PlayerSpawnSystem>())
 				.Add(CreateSystem<EnemySpawnSystem>())
 				.Add(CreateSystem<CombatUnitInitSystem>())
+				.Add(CreateSystem<RitualistCampSpawnSystem>())
 				.Add(CreateSystem<CameraSystem>())
 
 				.Add(CreateSystem<TargetResetSystem>()) //before aggro
@@ -43,6 +44,7 @@ namespace ECS.Entry.Builder
 
 				.Add(CreateSystem<DamageSystem>())
 				.Add(CreateSystem<DeathSystem>())
+				.Add(CreateSystem<LevelTargetTrackerSystem>())
 				.Add(CreateSystem<PlayerDeathSystem>());
 		}
 	}

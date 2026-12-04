@@ -13,7 +13,8 @@ namespace ECS.Entry.Builder
 			systems
 				.Add(CreateSystem<CloseWindowSystem>())
 				.Add(CreateSystem<HubUISystem>())
-				.Add(CreateSystem<BattleUISystem>());
+				.Add(CreateSystem<BattleUISystem>())
+				.Add(CreateSystem<PostBattleUISystem>());
 		}
 	}
 }

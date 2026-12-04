@@ -1,6 +1,7 @@
 ﻿using ECS.Components;
 using ECS.Extensions;
 using ECS.FSM;
+using UnityEngine;
 using Enum;
 using Leopotam.EcsLite;
 using VContainer;
@@ -31,6 +32,7 @@ namespace ECS.Systems.Battle
 			var playerEntity = _world.CreateLifetimedEntity(lifetime);
 			_world.GetPool<PlayerTeam>().Add(playerEntity);
 			_world.GetPool<UnitId>().Add(playerEntity) = UnitId.player;
+			SpawnHelper.SetSpawnPosition(_world, playerEntity, Vector3.zero);
 			_world.GetPool<InitRequest>().Add(playerEntity);
 		}
 	}
