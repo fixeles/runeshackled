@@ -4,7 +4,6 @@ using ECS.Extensions;
 using ECS.Mono;
 using Enum;
 using FPS.Pool;
-using JetBrains.Collections.Viewable;
 using Leopotam.EcsLite;
 using UnityEngine;
 using VContainer;

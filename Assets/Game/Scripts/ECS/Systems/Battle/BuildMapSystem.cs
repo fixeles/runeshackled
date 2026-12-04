@@ -30,8 +30,6 @@ namespace ECS.Systems.Battle
 			ref var component = ref monoPool.Add(mapEntity);
 			var mapInstance = Object.Instantiate(_cms.LevelViews[0]);
 			component.Reference = mapInstance;
-
-			lifetime.OnTermination(() => Object.Destroy(mapInstance));
 		}
 	}
 }
