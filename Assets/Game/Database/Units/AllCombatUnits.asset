@@ -18,4 +18,6 @@ MonoBehaviour:
       Value: {fileID: 11400000, guid: 81d7bdc9eb0b8574ea0a0b485c46dafe, type: 2}
     - Key: 0
       Value: {fileID: 11400000, guid: 00406ebafd292b24a97017c473362d3b, type: 2}
+    - Key: 2
+      Value: {fileID: 11400000, guid: a5300ba66dcc43c785ef4a764a0a30fc, type: 2}
     keyCollision: 0

@@ -4,6 +4,7 @@ using ECS.Extensions;
 using ECS.FSM;
 using Enum;
 using Leopotam.EcsLite;
+using UnityEngine;
 using VContainer;
 using Lifetime = JetBrains.Lifetimes.Lifetime;
 
@@ -14,6 +15,7 @@ namespace ECS.Systems.Battle
 		private readonly EcsWorld _world;
 		private readonly CMS _cms;
 		private readonly EcsFilter _spawnerFilter;
+		private readonly EcsFilter _playerFilter;
 		public AppState TargetState => AppState.Battle;
 
 		[Inject]
@@ -22,6 +24,7 @@ namespace ECS.Systems.Battle
 			_world = world;
 			_cms = cms;
 			_spawnerFilter = _world.Filter<SpawnerComponent>().Exc<CooldownComponent>().End();
+			_playerFilter = _world.Filter<PlayerTeam>().Inc<PositionComponent>().End();
 		}
 
 		public void Enter(Lifetime lifetime)
@@ -35,17 +38,27 @@ namespace ECS.Systems.Battle
 			foreach (var entity in _spawnerFilter)
 			{
 				var spawnerLifetime = _world.GetPool<LifetimeComponent>().Get(entity).Lifetime;
-				SpawnEnemy(spawnerLifetime);
+				var config = _cms.GameConfig.CombatUnits.Get(UnitId.base_enemy);
+				var spawnPosition = GetEnemySpawnPosition(config, Vector3.zero);
+				SpawnHelper.SpawnEnemy(spawnerLifetime, _world, UnitId.base_enemy, spawnPosition);
 				_world.GetPool<CooldownComponent>().Add(entity).TimeLeft = _cms.GameConfig.EnemySpawnFrequency;
 			}
 		}
 
-		private void SpawnEnemy(Lifetime lifetime)
+		private Vector3 GetEnemySpawnPosition(CombatUnitConfig config, Vector3 fallbackPosition)
 		{
-			var enemyEntity = _world.CreateLifetimedEntity(lifetime);
-			_world.GetPool<EnemyTeam>().Add(enemyEntity);
-			_world.GetPool<UnitId>().Add(enemyEntity) = UnitId.base_enemy;
-			_world.GetPool<InitRequest>().Add(enemyEntity);
+			foreach (var playerEntity in _playerFilter)
+			{
+				var playerPosition = _world.GetPool<PositionComponent>().Get(playerEntity).Value;
+				var direction = Random.insideUnitCircle.normalized;
+				if (direction.sqrMagnitude == 0)
+					direction = Vector2.right;
+
+				var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
+				return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
+			}
+
+			return fallbackPosition;
 		}
 	}
 }

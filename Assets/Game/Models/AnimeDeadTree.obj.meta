@@ -1,0 +1,29 @@
+fileFormatVersion: 2
+guid: 3ac8c6f54ec841b7b40a1458954e8a52
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    importVisibility: 1
+    importCameras: 0
+    importLights: 0
+    preserveHierarchy: 0
+    sortHierarchyByName: 1
+  isReadable: 0
+  animationType: 0
+  importAnimation: 0
+  fileIdsGeneration: 2
+  userData:
+  assetBundleName:
+  assetBundleVariant:

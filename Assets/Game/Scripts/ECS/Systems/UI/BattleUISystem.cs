@@ -21,12 +21,10 @@ namespace ECS.Systems.UI
 		protected override void OnShow(UIBattleWindow window, int entity)
 		{
 			var healthPool = _ecsWorld.GetPool<HealthComponent>();
+			
 			foreach (var playerEntity in _playerFilter)
 			{
 				healthPool.Get(playerEntity).HealthChangedEvent += window.UpdateHealthBar;
-
-				_ecsWorld.GetPool<WindowComponent>().Get(entity).WindowCloseCallback += ()
-					=> healthPool.Get(playerEntity).HealthChangedEvent -= window.UpdateHealthBar;
 			}
 		}
 	}

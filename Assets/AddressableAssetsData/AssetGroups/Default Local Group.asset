@@ -38,6 +38,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Window
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f20d6a73fd1942d888b0f340d070aed3
+    m_Address: Assets/Game/Prefabs/UI/UIPostBattleWindow.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Window
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: ebf3d708e8154d842a1c77faf8ca4798, type: 2}
   m_SchemaSet:

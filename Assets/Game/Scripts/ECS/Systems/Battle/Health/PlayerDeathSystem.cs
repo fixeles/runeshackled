@@ -1,4 +1,5 @@
 ﻿using ECS.Components;
+using ECS.FSM;
 using Leopotam.EcsLite;
 using VContainer;
 
@@ -8,11 +9,13 @@ namespace ECS.Systems.Battle.Health
 	{
 		private readonly EcsFilter _filter;
 		private readonly EcsWorld _world;
+		private readonly IAppStateMachine _stateMachine;
 
 		[Inject]
-		public PlayerDeathSystem(EcsWorld world)
+		public PlayerDeathSystem(EcsWorld world, IAppStateMachine stateMachine)
 		{
 			_world = world;
+			_stateMachine = stateMachine;
 			_filter = _world.Filter<DeathRequest>().Inc<PlayerTeam>().End();
 		}
 
@@ -21,6 +24,8 @@ namespace ECS.Systems.Battle.Health
 			foreach (var entity in _filter)
 			{
 				_world.GetPool<PlayerTeam>().Del(entity);
+				_stateMachine.SetState(AppState.PostBattle);
+				return;
 			}
 		}
 	}
