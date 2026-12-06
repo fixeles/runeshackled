@@ -22,7 +22,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<PlayerSpawnSystem>())
 				.Add(CreateSystem<EnemySpawnSystem>())
 				.Add(CreateSystem<CombatUnitInitSystem>())
-				.Add(CreateSystem<EnemyHealthBarInitSystem>())
+				.Add(CreateSystem<HealthBarInitSystem>())
 				.Add(CreateSystem<RitualistCampSpawnSystem>())
 				.Add(CreateSystem<CameraSystem>())
 
@@ -44,7 +44,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<EnemyLookSystem>())
 				.Add(CreateSystem<LookRotationSystem>())
 
-				.Add(CreateSystem<EnemyHealthBarProjectionSystem>())
+				.Add(CreateSystem<HealthBarProjectionSystem>())
 				.Add(CreateSystem<DamageSystem>())
 				.Add(CreateSystem<DeathSystem>())
 				.Add(CreateSystem<LevelTargetTrackerSystem>())

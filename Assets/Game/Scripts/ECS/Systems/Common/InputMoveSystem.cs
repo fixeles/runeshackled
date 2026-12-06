@@ -19,7 +19,7 @@ namespace ECS.Systems.Common
 		{
 			_inputs = inputs;
 			_world = world;
-			_playerFilter = world.Filter<PlayerTeam>().Exc<AiMovable>().Exc<ImmobilizedComponent>().End();
+			_playerFilter = world.Filter<PlayerCharacter>().Exc<AiMovable>().Exc<ImmobilizedComponent>().End();
 		}
 
 		public void Run(IEcsSystems systems)

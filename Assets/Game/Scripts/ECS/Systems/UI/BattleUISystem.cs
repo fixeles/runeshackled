@@ -15,7 +15,7 @@ namespace ECS.Systems.UI
 		public BattleUISystem(IUIService uiService, EcsWorld ecsWorld) : base(uiService)
 		{
 			_ecsWorld = ecsWorld;
-			_playerFilter = ecsWorld.Filter<PlayerTeam>().Inc<HealthComponent>().End();
+			_playerFilter = ecsWorld.Filter<PlayerCharacter>().Inc<HealthComponent>().End();
 		}
 
 		protected override void OnShow(UIBattleWindow window, int entity)

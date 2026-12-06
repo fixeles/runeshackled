@@ -24,7 +24,7 @@ namespace ECS.Systems.Battle
 			_world = world;
 			_cms = cms;
 			_spawnerFilter = _world.Filter<SpawnerComponent>().Exc<CooldownComponent>().End();
-			_playerFilter = _world.Filter<PlayerTeam>().Inc<PositionComponent>().End();
+			_playerFilter = _world.Filter<PlayerCharacter>().Inc<PositionComponent>().End();
 		}
 
 		public void Enter(Lifetime lifetime)

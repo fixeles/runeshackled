@@ -30,7 +30,7 @@ namespace ECS.Systems.Battle
 		private void CreatePlayer(Lifetime lifetime)
 		{
 			var playerEntity = _world.CreateLifetimedEntity(lifetime);
-			_world.GetPool<PlayerTeam>().Add(playerEntity);
+			_world.GetPool<PlayerCharacter>().Add(playerEntity);
 			_world.GetPool<UnitId>().Add(playerEntity) = UnitId.player;
 			SpawnHelper.SetSpawnPosition(_world, playerEntity, Vector3.zero);
 			_world.GetPool<InitRequest>().Add(playerEntity);

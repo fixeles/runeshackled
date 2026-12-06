@@ -9,7 +9,7 @@ using Lifetime = JetBrains.Lifetimes.Lifetime;
 
 namespace ECS.Systems.UI
 {
-	public sealed class EnemyHealthBarProjectionSystem : IEcsSystem, IStateEnter, IStateUpdate
+	public sealed class HealthBarProjectionSystem : IEcsSystem, IStateEnter, IStateUpdate
 	{
 		private readonly IUIService _uiService;
 		private readonly EcsWorld _world;
@@ -20,12 +20,11 @@ namespace ECS.Systems.UI
 		public AppState TargetState => AppState.Battle;
 
 		[Inject]
-		public EnemyHealthBarProjectionSystem(EcsWorld world, IUIService uiService)
+		public HealthBarProjectionSystem(EcsWorld world, IUIService uiService)
 		{
 			_uiService = uiService;
 			_world = world;
-			_barCarrierFilter = world.Filter<EnemyTeam>()
-				.Inc<MonoReference<UISlicedProgressBar>>()
+			_barCarrierFilter = world.Filter<MonoReference<UISlicedProgressBar>>()
 				.Inc<MonoReference<NavigationFollower>>()
 				.End();
 		}

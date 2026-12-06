@@ -34,6 +34,10 @@ namespace ECS.Systems.Battle.Skills
 		{
 			foreach (var skillEntity in _filter)
 			{
+				var ownerEntity = _world.GetPool<ChildComponent>().Get(skillEntity).OwnerEntity;
+				if (!_world.GetPool<PlayerCharacter>().Has(ownerEntity))
+					continue;
+
 				_world.GetPool<PreparationRequest>().Add(skillEntity);
 			}
 		}

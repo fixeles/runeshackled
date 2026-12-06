@@ -8,7 +8,7 @@ using VContainer;
 
 namespace ECS.Systems.UI
 {
-	public sealed class EnemyHealthBarInitSystem : IEcsRunSystem
+	public sealed class HealthBarInitSystem : IEcsRunSystem
 	{
 		private const string PoolKey = "enemy_progress_bar";
 
@@ -18,14 +18,14 @@ namespace ECS.Systems.UI
 		private readonly IUIService _uiService;
 
 		[Inject]
-		public EnemyHealthBarInitSystem(IUIService uiService, EcsWorld world, IObjectPool objectPool)
+		public HealthBarInitSystem(IUIService uiService, EcsWorld world, IObjectPool objectPool)
 		{
 			_uiService = uiService;
 			_world = world;
 			_objectPool = objectPool;
-			_unitInitFilter = world.Filter<EnemyTeam>()
-				.Inc<HealthComponent>()
+			_unitInitFilter = world.Filter<HealthComponent>()
 				.Inc<InitRequest>()
+				.Exc<PlayerCharacter>()
 				.End();
 		}
 

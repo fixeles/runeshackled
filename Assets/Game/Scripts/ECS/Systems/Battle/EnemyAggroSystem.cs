@@ -16,7 +16,7 @@ namespace ECS.Systems.Battle
 		{
 			_world = world;
 			_aggroFilter = _world.Filter<EnemyTeam>().Inc<AggroComponent>().Exc<HasTargetComponent>().End();
-			_playerFilter = _world.Filter<PlayerTeam>().Inc<MonoReference<HitableMono>>().End();
+			_playerFilter = _world.Filter<PlayerCharacter>().Inc<MonoReference<HitableMono>>().End();
 		}
 
 		public void Run(IEcsSystems systems)

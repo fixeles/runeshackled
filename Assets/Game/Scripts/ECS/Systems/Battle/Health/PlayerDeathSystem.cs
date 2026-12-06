@@ -16,14 +16,14 @@ namespace ECS.Systems.Battle.Health
 		{
 			_world = world;
 			_stateMachine = stateMachine;
-			_filter = _world.Filter<DeathRequest>().Inc<PlayerTeam>().End();
+			_filter = _world.Filter<DeathRequest>().Inc<PlayerCharacter>().End();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
 			foreach (var entity in _filter)
 			{
-				_world.GetPool<PlayerTeam>().Del(entity);
+				_world.GetPool<PlayerCharacter>().Del(entity);
 				_stateMachine.SetState(AppState.PostBattle);
 				return;
 			}

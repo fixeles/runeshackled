@@ -1,6 +1,6 @@
 ﻿namespace ECS.Components
 {
-	public struct PlayerTeam { }
+	public struct PlayerCharacter { }
 
 	public struct EnemyTeam { }
 
