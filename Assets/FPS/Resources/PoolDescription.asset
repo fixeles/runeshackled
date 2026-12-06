@@ -29,4 +29,8 @@ MonoBehaviour:
     <Count>k__BackingField: 10
     <Key>k__BackingField: ritualist
     <PrewarmType>k__BackingField: 0
+  - <Prefab>k__BackingField: {fileID: 9123456789012345678, guid: 8ec509f8863ff5c4a99ecb359fad7b63, type: 3}
+    <Count>k__BackingField: 20
+    <Key>k__BackingField: enemy_progress_bar
+    <PrewarmType>k__BackingField: 0
   renamePoolables: 0

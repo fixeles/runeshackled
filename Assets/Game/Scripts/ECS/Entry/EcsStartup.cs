@@ -56,9 +56,9 @@ namespace ECS
 			SystemsBuilder[] builders =
 			{
 				new BaseSystems(resolver),
+				new UISystems(resolver),
 				new StateSystems(resolver),
 				new BattleSystems(resolver),
-				new UISystems(resolver),
 				new FinalSystems(resolver)
 			};
 			foreach (var builder in builders)

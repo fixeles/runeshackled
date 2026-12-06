@@ -1,9 +1,6 @@
-using System.Collections.Generic;
 using ECS.FSM;
 using FPS.UI;
 using UI;
-using UnityEngine;
-using Utils;
 using VContainer;
 
 namespace ECS.Systems.UI
@@ -26,13 +23,13 @@ namespace ECS.Systems.UI
 
 			// CreateObserver(window.ArmyParent, categories.Army);
 			// CreateObserver(window.CurrencyParent, categories.Currency);
-			return;
-
-			void CreateObserver(Transform parent, HashSet<string> category)
-			{
-				var inventoryObserver = _resolver.Resolve<InventoryObserver>();
-				inventoryObserver.Init(window.gameObject.GetLifetime(), parent, category);
-			}
+			// return;
+			//
+			// void CreateObserver(Transform parent, HashSet<string> category)
+			// {
+			// 	var inventoryObserver = _resolver.Resolve<InventoryObserver>();
+			// 	inventoryObserver.Init(window.gameObject.GetLifetime(), parent, category);
+			// }
 		}
 	}
 }

@@ -1,7 +1,7 @@
-﻿using ECS.Components;
+﻿using System;
+using ECS.Components;
 using JetBrains.Lifetimes;
 using Leopotam.EcsLite;
-using UnityEngine;
 
 namespace ECS.Extensions
 {
@@ -40,6 +40,9 @@ namespace ECS.Extensions
 
 			timerComponent.Callback += () => world.DestroyLifetimedEntity(targetEntity);
 		}
+
+		public static void OnLifetimeTerminated(this EcsWorld world, int entity, Action action) => 
+			world.GetPool<LifetimeComponent>().Get(entity).Lifetime.OnTermination(action.Invoke);
 
 		// private static void CreateTimer(this EcsWorld world, int targetEntity)
 	}

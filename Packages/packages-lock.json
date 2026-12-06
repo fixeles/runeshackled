@@ -14,7 +14,7 @@
       "dependencies": {
         "com.fps.utils": "0.0.2"
       },
-      "hash": "52962e84f22de133bdd473f73f1058237725a055"
+      "hash": "7055d999c4ba1e5531d4288424a3bba72ba654ee"
     },
     "com.fps.pool": {
       "version": "https://github.com/fixeles/fluffy-pool.git",
