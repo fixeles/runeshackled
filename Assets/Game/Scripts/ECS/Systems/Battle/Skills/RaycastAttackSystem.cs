@@ -15,7 +15,6 @@ namespace ECS.Systems.Battle.Skills
 		private readonly EcsFilter _initFilter;
 		private readonly CMS _cms;
 		private readonly EcsWorld _world;
-		public AppState TargetState => AppState.Battle;
 
 		[Inject]
 		public RaycastAttackSystem(CMS cms, EcsWorld world)

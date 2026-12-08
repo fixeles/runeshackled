@@ -20,18 +20,20 @@ namespace ECS.Systems.UI
 			_filter = systems.GetWorld().Filter<WindowComponent>().Inc<OpenWindowRequest<T>>().End();
 		}
 
-		public void Run(IEcsSystems systems)
+		public virtual void Run(IEcsSystems systems)
 		{
 			foreach (var entity in _filter)
 			{
 				systems.GetWorld().GetPool<OpenWindowRequest<T>>().Del(entity);
-				ShowWindow(entity).Forget();
+				ShowWindow(systems, entity).Forget();
 			}
 		}
 
-		private async UniTaskVoid ShowWindow(int entity)
+		private async UniTaskVoid ShowWindow(IEcsSystems systems, int entity)
 		{
 			var window = await _uiService.Show<T>();
+
+			systems.GetWorld().GetPool<MonoReference<T>>().Add(entity).Reference = window;
 			OnShow(window, entity);
 		}
 

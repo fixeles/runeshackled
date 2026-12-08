@@ -21,6 +21,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<BuildMapSystem>())
 				.Add(CreateSystem<PlayerSpawnSystem>())
 				.Add(CreateSystem<EnemySpawnSystem>())
+				.Add(CreateSystem<BattleDifficultySystem>())
 				.Add(CreateSystem<CombatUnitInitSystem>())
 				.Add(CreateSystem<HealthBarInitSystem>())
 				.Add(CreateSystem<RitualistCampSpawnSystem>())

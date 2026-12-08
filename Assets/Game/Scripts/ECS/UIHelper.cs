@@ -23,7 +23,7 @@ namespace ECS
 			var pool = world.GetPool<WindowComponent>();
 			foreach (var entity in world.Filter<WindowComponent>().End())
 			{
-				var windowComponent = pool.Get(entity); //ref test
+				var windowComponent = pool.Get(entity);
 				if (windowComponent.WindowType != type)
 					continue;
 

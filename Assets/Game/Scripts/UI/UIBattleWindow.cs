@@ -1,6 +1,7 @@
 using FPS;
 using FPS.UI;
 using FPS.UI.Buttons;
+using TMPro;
 using UnityEngine;
 
 namespace UI
@@ -10,11 +11,13 @@ namespace UI
 		[SerializeField, Get] private ButtonsProvider _buttonsProvider;
 
 		[SerializeField] private UISlicedProgressBar _playerHealthBar;
-		[SerializeField] private RectTransform _enemyProgressBarsRoot;
+		[SerializeField] private TMP_Text _battleTimerText;
+		[SerializeField] private TMP_Text _difficultyText;
 
 		public IButtonsProvider ButtonsProvider => _buttonsProvider;
-		public RectTransform EnemyProgressBarsRoot => _enemyProgressBarsRoot;
-		
+
+		public void UpdateBattleTimer(string value) => _battleTimerText.text = value;
+		public void UpdateDifficulty(int value) => _difficultyText.text = $"Сложность: {value}";
 		public void UpdateHealthBar(float currentHealth, float maxHealth) => _playerHealthBar.UpdateHealthBar(currentHealth, maxHealth);
 	}
 }

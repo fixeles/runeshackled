@@ -27,7 +27,8 @@ namespace ECS.Systems.Timer
 			foreach (var entity in _filter)
 			{
 				ref var timer = ref pool.Get(entity);
-				timer.TimeLeft -= Time.deltaTime;
+				var deltaTime = Time.deltaTime;
+				timer.TimeLeft -= deltaTime;
 
 				if (timer.TimeLeft > 0)
 					continue;

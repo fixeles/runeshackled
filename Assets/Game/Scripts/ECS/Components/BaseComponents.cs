@@ -1,6 +1,7 @@
 ﻿using System;
 using ECS.Mono;
 using Enum;
+using JetBrains.Collections.Viewable;
 using JetBrains.Lifetimes;
 using UnityEngine;
 
@@ -24,6 +25,11 @@ namespace ECS.Components
 		public float TimeLeft;
 
 		public bool Loop => LoopTime > 0;
+	}
+
+	public struct DifficultyComponent
+	{
+		public IViewableProperty<int> Value;
 	}
 
 	public struct SpawnerComponent
