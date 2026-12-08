@@ -2,6 +2,7 @@
 using ECS.Extensions;
 using Enum;
 using Leopotam.EcsLite;
+using UnityEngine;
 using VContainer;
 
 namespace ECS.Systems.Battle.Skills
@@ -32,7 +33,20 @@ namespace ECS.Systems.Battle.Skills
 
 				ref var ai = ref _world.GetPool<AiSkillUse>().Get(skillEntity);
 
-				if (targetComponent.SqrDistanceToTarget < ai.SqrDistanceToUse) 
+				if (targetComponent.SqrDistanceToTarget >= ai.SqrDistanceToUse)
+					continue;
+
+				ref var lookDirection = ref _world.GetPool<LookDirection>().Get(ownerEntity);
+				var targetPosition = _world.GetPool<PositionComponent>().Get(targetComponent.TargetEntity).Value;
+				var ownerPosition = _world.GetPool<PositionComponent>().Get(ownerEntity).Value;
+				var direction = targetPosition - ownerPosition;
+				direction.y = 0;
+				if (direction.sqrMagnitude <= 0)
+					continue;
+
+				lookDirection.TargetRotation = Quaternion.LookRotation(direction);
+				const float angleToUse = 5f;
+				if (Quaternion.Angle(lookDirection.Tracker.LookTransform.rotation, lookDirection.TargetRotation) <= angleToUse)
 					_world.GetPool<PreparationRequest>().TryAdd(skillEntity);
 			}
 		}
