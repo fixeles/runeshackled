@@ -51,9 +51,16 @@ namespace ECS.Systems.Battle.Skills
 				if (!hit.collider.TryGetComponent<HitableMono>(out var hitableMono))
 					continue;
 
-				//todo: add hit request
+				var hitRequestEntity = _world.NewEntity();
+				ref var hitRequest = ref _world.GetPool<HitRequest>().Add(hitRequestEntity);
+				hitRequest.SourceEntity = ownerEntity;
+				hitRequest.TargetEntity = hitableMono.Entity;
+				hitRequest.HitPoint = hit.point;
+				hitRequest.HitNormal = hit.normal;
+
 				var requestEntity = _world.NewEntity();
 				ref var request = ref _world.GetPool<DamageRequest>().Add(requestEntity);
+				request.SourceEntity = ownerEntity;
 				request.TargetEntity = hitableMono.Entity;
 				ref var damage = ref _world.GetPool<Damage>().Get(skillEntity);
 				request.DamageValue = damage.Value;

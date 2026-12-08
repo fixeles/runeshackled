@@ -46,7 +46,11 @@ namespace ECS.Systems.Common
 		{
 			foreach (var entity in _playerFilter)
 			{
-				var unitView = _world.GetPool<MonoReference<NavigationAgent>>().Get(entity).Reference;
+				var navigationPool = _world.GetPool<MonoReference<NavigationAgent>>();
+				if (!navigationPool.Has(entity))
+					continue;
+
+				var unitView = navigationPool.Get(entity).Reference;
 				var requestPool = _world.GetPool<MoveRequest>();
 				ref var request = ref requestPool.GetOrAdd(entity);
 				var moveDirection = new Vector3(input.x, 0, input.y).normalized;

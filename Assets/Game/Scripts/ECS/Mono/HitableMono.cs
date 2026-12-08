@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using FPS;
 using UnityEngine;
 
@@ -8,7 +8,6 @@ namespace ECS.Mono
 	{
 		[field: SerializeField] public Transform AimPoint { get; private set; }
 		[SerializeField, Get] private Collider _collider;
-
 
 		[NonSerialized] public int Entity;
 

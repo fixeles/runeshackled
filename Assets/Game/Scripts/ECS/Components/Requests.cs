@@ -25,4 +25,12 @@ namespace ECS.Components
 		public float DamageValue;
 		public DamageType DamageType;
 	}
+
+	public struct HitRequest
+	{
+		public int SourceEntity;
+		public int TargetEntity;
+		public Vector3 HitPoint;
+		public Vector3 HitNormal;
+	}
 }

@@ -18,6 +18,7 @@ namespace ECS.Systems.Common
 			AddRequest<MoveRequest>();
 			AddRequest<PreparationRequest>();
 			AddRequest<UseRequest>();
+			AddRequest<HitRequest>();
 			AddRequest<DamageRequest>();
 			AddRequest<DeathRequest>();
 		}

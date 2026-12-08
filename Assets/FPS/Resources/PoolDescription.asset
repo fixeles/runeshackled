@@ -33,4 +33,8 @@ MonoBehaviour:
     <Count>k__BackingField: 20
     <Key>k__BackingField: enemy_progress_bar
     <PrewarmType>k__BackingField: 0
+  - <Prefab>k__BackingField: {fileID: 4737692709554744613, guid: 9f52c7d7597a455c9120bb997ab39f02, type: 3}
+    <Count>k__BackingField: 20
+    <Key>k__BackingField: fx_blood
+    <PrewarmType>k__BackingField: 0
   renamePoolables: 0

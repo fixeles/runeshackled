@@ -46,6 +46,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<LookRotationSystem>())
 
 				.Add(CreateSystem<HealthBarProjectionSystem>())
+				.Add(CreateSystem<HitSystem>())
 				.Add(CreateSystem<DamageSystem>())
 				.Add(CreateSystem<DeathSystem>())
 				.Add(CreateSystem<LevelTargetTrackerSystem>())
