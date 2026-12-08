@@ -12,6 +12,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 199a34a4f2ec4a34989fc6a0b1324a27, type: 3}
   m_Name: MainConfig
   m_EditorClassIdentifier: Assembly-CSharp::Database.GameConfig
-  <EnemySpawnFrequency>k__BackingField: 2
+  _enemySpawnByDifficulty:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 5
+      inSlope: -2
+      outSlope: -2
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 3
+      inSlope: -1.5
+      outSlope: -1.5
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 2
+      value: 2
+      inSlope: -1
+      outSlope: -1
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   <CombatUnits>k__BackingField: {fileID: 11400000, guid: 70551d881a846f24bab3f50946ccdf2b, type: 2}
   <Skills>k__BackingField: {fileID: 11400000, guid: 78ee26767a588a0458943af75c8a7f55, type: 2}
