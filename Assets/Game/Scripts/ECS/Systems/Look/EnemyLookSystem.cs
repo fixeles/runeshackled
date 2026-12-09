@@ -1,4 +1,5 @@
 ﻿using ECS.Components;
+using ECS.Extensions;
 using ECS.Mono;
 using Leopotam.EcsLite;
 using VContainer;
@@ -44,19 +45,11 @@ namespace ECS.Systems.Look
 		{
 			var aimPointPool = _world.GetPool<AimPoint>();
 			var positionPool = _world.GetPool<PositionComponent>();
-			var hitablePool = _world.GetPool<MonoReference<HitableMono>>();
 
 			foreach (var enemyEntity in _filter)
 			{
 				var targetEntity = _world.GetPool<HasTargetComponent>().Get(enemyEntity).TargetEntity;
 				var targetPosition = positionPool.Get(targetEntity).Value;
-				if (hitablePool.Has(targetEntity))
-				{
-					var hitable = hitablePool.Get(targetEntity).Reference;
-					if (hitable && hitable.AimPoint)
-						targetPosition = hitable.AimPoint.position;
-				}
-
 				ref var aimPoint = ref aimPointPool.GetOrAdd(enemyEntity);
 				aimPoint.Position = targetPosition;
 				aimPoint.TargetEntity = targetEntity;
