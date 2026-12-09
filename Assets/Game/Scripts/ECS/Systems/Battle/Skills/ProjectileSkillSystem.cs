@@ -13,7 +13,6 @@ namespace ECS.Systems.Battle.Skills
 	public class ProjectileLaunchSystem : IEcsRunSystem
 	{
 		private const int MinimumProjectileCount = 1;
-		private const int InvalidEntity = -1;
 		private const float SpawnHeight = 1.5f;
 		private const float SpawnOffsetRadius = 0.2f;
 		private const float LandingOffsetRadius = 0.4f;
@@ -22,8 +21,6 @@ namespace ECS.Systems.Battle.Skills
 		private readonly CMS _cms;
 		private readonly IObjectPool _objectPool;
 		private readonly EcsFilter _skillFilter;
-		private readonly EcsFilter _enemyFilter;
-		private readonly EcsFilter _playerFilter;
 
 		[Inject]
 		public ProjectileLaunchSystem(EcsWorld world, CMS cms, IObjectPool objectPool)
@@ -33,27 +30,30 @@ namespace ECS.Systems.Battle.Skills
 			_objectPool = objectPool;
 			_skillFilter = world.Filter<SkillId>().Inc<UseRequest>().Inc<ProjectileSkillComponent>()
 				.Exc<CooldownComponent>().End();
-			_enemyFilter = world.Filter<EnemyTeam>().Inc<PositionComponent>().Inc<MonoReference<HitableMono>>().End();
-			_playerFilter = world.Filter<PlayerCharacter>().Inc<PositionComponent>().Inc<MonoReference<HitableMono>>().End();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
+			var aimPointPool = _world.GetPool<AimPoint>();
+			var positionPool = _world.GetPool<PositionComponent>();
+			var maskPool = _world.GetPool<Maskable>();
+			var aoePool = _world.GetPool<AoeSkillComponent>();
+
 			foreach (var skillEntity in _skillFilter)
 			{
 				var ownerEntity = _world.GetPool<ChildComponent>().Get(skillEntity).OwnerEntity;
-				var isEnemy = _world.GetPool<EnemyTeam>().Has(ownerEntity);
 				var skill = _world.GetPool<ProjectileSkillComponent>().Get(skillEntity);
-				var range = _world.GetPool<Range>().Get(skillEntity).Value;
-				if (string.IsNullOrEmpty(skill.PoolKey) ||
-					!TryGetClosestTarget(ownerEntity, isEnemy, range, out var targetEntity, out var targetPosition))
+				if (string.IsNullOrEmpty(skill.PoolKey) || !aimPointPool.Has(ownerEntity))
 					continue;
 
+				var aimPoint = aimPointPool.Get(ownerEntity);
+				var targetPosition = aimPoint.Position;
+				var targetEntity = aimPoint.TargetEntity;
+				var layerMask = maskPool.Get(skillEntity).LayerMask;
 				var config = _cms.GameConfig.Skills.Get(_world.GetPool<SkillId>().Get(skillEntity));
-				var ownerPosition = _world.GetPool<PositionComponent>().Get(ownerEntity).Value;
+				var ownerPosition = positionPool.Get(ownerEntity).Value;
 				var projectileCount = Mathf.Max(MinimumProjectileCount, skill.ProjectilesCount);
 				var damage = _world.GetPool<Damage>().Get(skillEntity).Value;
-				var aoePool = _world.GetPool<AoeSkillComponent>();
 				var hasAoe = aoePool.Has(skillEntity);
 				var aoe = hasAoe ? aoePool.Get(skillEntity) : default;
 
@@ -65,7 +65,7 @@ namespace ECS.Systems.Battle.Skills
 					if (i == 0)
 					{
 						SpawnProjectile(ownerEntity, targetEntity, targetPosition, ownerPosition,
-							skill, isEnemy, damage, hasAoe, aoe);
+							skill, layerMask, damage, hasAoe, aoe);
 						continue;
 					}
 
@@ -73,7 +73,7 @@ namespace ECS.Systems.Battle.Skills
 					ref var timer = ref _world.GetPool<TimerComponent>().Add(timerEntity);
 					timer.TimeLeft = spawnDelay;
 					timer.Callback = () => SpawnProjectile(ownerEntity, targetEntity, targetPosition,
-						ownerPosition, skill, isEnemy, damage, hasAoe, aoe);
+						ownerPosition, skill, layerMask, damage, hasAoe, aoe);
 				}
 
 				if (config.Cooldown > 0)
@@ -82,7 +82,7 @@ namespace ECS.Systems.Battle.Skills
 		}
 
 		private void SpawnProjectile(int ownerEntity, int targetEntity, Vector3 targetPosition, Vector3 ownerPosition,
-			ProjectileSkillComponent skill, bool isEnemy, float damage, bool hasAoe, AoeSkillComponent aoe)
+			ProjectileSkillComponent skill, int layerMask, float damage, bool hasAoe, AoeSkillComponent aoe)
 		{
 			var spawnOffset = Random.insideUnitCircle * SpawnOffsetRadius;
 			var landingOffset = Random.insideUnitCircle * LandingOffsetRadius;
@@ -102,7 +102,7 @@ namespace ECS.Systems.Battle.Skills
 			projectile.Damage = damage;
 			projectile.SourceEntity = ownerEntity;
 			projectile.TargetEntity = targetEntity;
-			projectile.LayerMask = LayerMask.GetMask(isEnemy ? "Player" : "Enemy");
+			projectile.LayerMask = layerMask;
 
 			if (skill.TrajectoryType == ProjectileTrajectoryType.Arc)
 				_world.GetPool<ArcProjectileTrajectory>().Add(projectileEntity);
@@ -110,38 +110,6 @@ namespace ECS.Systems.Battle.Skills
 				_world.GetPool<AoeSkillComponent>().Add(projectileEntity) = aoe;
 
 			_world.OnLifetimeTerminated(projectileEntity, () => _objectPool.Return(view));
-		}
-
-		private bool TryGetClosestTarget(int ownerEntity, bool isEnemy, float range, out int closestEntity, out Vector3 closestPosition)
-		{
-			closestEntity = InvalidEntity;
-			closestPosition = default;
-			var ownerPosition = _world.GetPool<PositionComponent>().Get(ownerEntity).Value;
-			var closestSqrDistance = range * range;
-			var candidates = isEnemy ? _playerFilter : _enemyFilter;
-			var healthPool = _world.GetPool<HealthComponent>();
-			var hitablePool = _world.GetPool<MonoReference<HitableMono>>();
-
-			foreach (var candidate in candidates)
-			{
-				if (!healthPool.Has(candidate) || !hitablePool.Has(candidate))
-					continue;
-
-				var hitable = hitablePool.Get(candidate).Reference;
-				if (!hitable || !hitable.gameObject.activeInHierarchy)
-					continue;
-
-				var position = hitable.AimPoint ? hitable.AimPoint.position : _world.GetPool<PositionComponent>().Get(candidate).Value;
-				var sqrDistance = (position - ownerPosition).sqrMagnitude;
-				if (sqrDistance >= closestSqrDistance)
-					continue;
-
-				closestSqrDistance = sqrDistance;
-				closestEntity = candidate;
-				closestPosition = position;
-			}
-
-			return closestEntity != InvalidEntity;
 		}
 	}
 }
