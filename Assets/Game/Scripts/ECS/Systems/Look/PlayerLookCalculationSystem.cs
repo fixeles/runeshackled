@@ -1,4 +1,5 @@
 ﻿using ECS.Components;
+using ECS.Extensions;
 using Leopotam.EcsLite;
 using UnityEngine;
 
@@ -6,6 +7,7 @@ namespace ECS.Systems.Look
 {
 	public class PlayerLookCalculationSystem : IEcsRunSystem, IEcsInitSystem
 	{
+		private const int NoTargetEntity = -1;
 		private EcsFilter _playerFilter;
 		private Camera _camera;
 
@@ -29,7 +31,7 @@ namespace ECS.Systems.Look
 				var aimPosition = ray.GetPoint(distance);
 				ref var aimPoint = ref world.GetPool<AimPoint>().GetOrAdd(entity);
 				aimPoint.Position = aimPosition;
-				aimPoint.TargetEntity = -1;
+				aimPoint.TargetEntity = NoTargetEntity;
 
 				var lookPosition = aimPosition;
 				lookPosition.y = lookComponent.Tracker.LookTransform.position.y;
