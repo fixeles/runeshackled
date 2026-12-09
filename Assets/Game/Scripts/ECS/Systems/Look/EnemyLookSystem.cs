@@ -52,7 +52,6 @@ namespace ECS.Systems.Look
 				var targetPosition = positionPool.Get(targetEntity).Value;
 				ref var aimPoint = ref aimPointPool.GetOrAdd(enemyEntity);
 				aimPoint.Position = targetPosition;
-				aimPoint.TargetEntity = targetEntity;
 			}
 		}
 	}
