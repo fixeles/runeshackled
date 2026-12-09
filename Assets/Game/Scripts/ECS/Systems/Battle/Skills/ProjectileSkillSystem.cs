@@ -35,6 +35,7 @@ namespace ECS.Systems.Battle.Skills
 		public void Run(IEcsSystems systems)
 		{
 			var aimPointPool = _world.GetPool<AimPoint>();
+			var targetPool = _world.GetPool<HasTargetComponent>();
 			var positionPool = _world.GetPool<PositionComponent>();
 			var maskPool = _world.GetPool<Maskable>();
 			var aoePool = _world.GetPool<AoeSkillComponent>();
@@ -48,7 +49,7 @@ namespace ECS.Systems.Battle.Skills
 
 				var aimPoint = aimPointPool.Get(ownerEntity);
 				var targetPosition = aimPoint.Position;
-				var targetEntity = aimPoint.TargetEntity;
+				var targetEntity = targetPool.Has(ownerEntity) ? targetPool.Get(ownerEntity).TargetEntity : -1;
 				var layerMask = maskPool.Get(skillEntity).LayerMask;
 				var config = _cms.GameConfig.Skills.Get(_world.GetPool<SkillId>().Get(skillEntity));
 				var ownerPosition = positionPool.Get(ownerEntity).Value;
