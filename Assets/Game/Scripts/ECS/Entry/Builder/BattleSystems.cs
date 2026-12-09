@@ -23,6 +23,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<EnemySpawnSystem>())
 				.Add(CreateSystem<BattleDifficultySystem>())
 				.Add(CreateSystem<CombatUnitInitSystem>())
+				.Add(CreateSystem<SkillAssemblySystem>())
 				.Add(CreateSystem<HealthBarInitSystem>())
 				.Add(CreateSystem<RitualistCampSpawnSystem>())
 				.Add(CreateSystem<CameraSystem>())
@@ -36,6 +37,9 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<AiSkillUseSystem>())
 				.Add(CreateSystem<UsePreparationSystem>())
 				.Add(CreateSystem<RaycastAttackSystem>())
+				.Add(CreateSystem<ProjectileLaunchSystem>())
+				.Add(CreateSystem<ArcProjectileTrajectorySystem>())
+				.Add(CreateSystem<ProjectileImpactSystem>())
 				
 				.Add(CreateSystem<ImmobilizationSystem>())
 				.Add(CreateSystem<MoveSystem>())
