@@ -7,7 +7,6 @@ namespace ECS.Systems.Look
 {
 	public class PlayerLookCalculationSystem : IEcsRunSystem, IEcsInitSystem
 	{
-		private const int NoTargetEntity = -1;
 		private EcsFilter _playerFilter;
 		private Camera _camera;
 
@@ -31,7 +30,6 @@ namespace ECS.Systems.Look
 				var aimPosition = ray.GetPoint(distance);
 				ref var aimPoint = ref world.GetPool<AimPoint>().GetOrAdd(entity);
 				aimPoint.Position = aimPosition;
-				aimPoint.TargetEntity = NoTargetEntity;
 
 				var lookPosition = aimPosition;
 				lookPosition.y = lookComponent.Tracker.LookTransform.position.y;
