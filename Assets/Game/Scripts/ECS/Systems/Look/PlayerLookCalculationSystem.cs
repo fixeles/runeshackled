@@ -9,7 +9,6 @@ namespace ECS.Systems.Look
 		private EcsFilter _playerFilter;
 		private Camera _camera;
 
-
 		public void Init(IEcsSystems systems)
 		{
 			_camera = Camera.main;
@@ -23,14 +22,18 @@ namespace ECS.Systems.Look
 			if (!groundPlane.Raycast(ray, out float distance))
 				return;
 
+			var world = systems.GetWorld();
 			foreach (var entity in _playerFilter)
 			{
-				ref var lookComponent = ref systems.GetWorld().GetPool<LookDirection>().Get(entity);
+				ref var lookComponent = ref world.GetPool<LookDirection>().Get(entity);
+				var aimPosition = ray.GetPoint(distance);
+				ref var aimPoint = ref world.GetPool<AimPoint>().GetOrAdd(entity);
+				aimPoint.Position = aimPosition;
+				aimPoint.TargetEntity = -1;
 
-				var worldPosition = ray.GetPoint(distance);
-				worldPosition.y = lookComponent.Tracker.LookTransform.position.y;
-
-				var lookVector = worldPosition - lookComponent.Tracker.LookTransform.position;
+				var lookPosition = aimPosition;
+				lookPosition.y = lookComponent.Tracker.LookTransform.position.y;
+				var lookVector = lookPosition - lookComponent.Tracker.LookTransform.position;
 				lookComponent.TargetRotation = Quaternion.LookRotation(lookVector);
 			}
 		}
