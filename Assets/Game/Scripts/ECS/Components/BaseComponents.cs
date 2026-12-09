@@ -45,7 +45,6 @@ namespace ECS.Components
 	public struct AimPoint
 	{
 		public Vector3 Position;
-		public int TargetEntity;
 	}
 
 	public struct CooldownComponent
