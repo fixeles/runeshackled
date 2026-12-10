@@ -1,4 +1,5 @@
 ﻿using ECS.Components;
+using ECS.Extensions;
 using ECS.Mono;
 using Leopotam.EcsLite;
 using VContainer;
@@ -24,6 +25,33 @@ namespace ECS.Systems.Look
 				ref var lookDirection = ref _world.GetPool<LookDirection>().Get(entity);
 				var agent = _world.GetPool<MonoReference<NavigationAgent>>().Get(entity).Reference;
 				lookDirection.TargetRotation = agent.CachedTransform.rotation;
+			}
+		}
+	}
+
+	public class EnemyAimSystem : IEcsRunSystem
+	{
+		private readonly EcsWorld _world;
+		private readonly EcsFilter _filter;
+
+		[Inject]
+		public EnemyAimSystem(EcsWorld world)
+		{
+			_world = world;
+			_filter = world.Filter<EnemyTeam>().Inc<HasTargetComponent>().End();
+		}
+
+		public void Run(IEcsSystems systems)
+		{
+			var aimPointPool = _world.GetPool<AimPoint>();
+			var positionPool = _world.GetPool<PositionComponent>();
+
+			foreach (var enemyEntity in _filter)
+			{
+				var targetEntity = _world.GetPool<HasTargetComponent>().Get(enemyEntity).TargetEntity;
+				var targetPosition = positionPool.Get(targetEntity).Value;
+				ref var aimPoint = ref aimPointPool.GetOrAdd(enemyEntity);
+				aimPoint.Position = targetPosition;
 			}
 		}
 	}

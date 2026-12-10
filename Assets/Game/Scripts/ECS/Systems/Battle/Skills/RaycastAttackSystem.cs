@@ -1,6 +1,5 @@
 ﻿using Database;
 using ECS.Components;
-using ECS.FSM;
 using ECS.Mono;
 using Enum;
 using Leopotam.EcsLite;
@@ -12,7 +11,6 @@ namespace ECS.Systems.Battle.Skills
 	public class RaycastAttackSystem : IEcsRunSystem
 	{
 		private readonly EcsFilter _skillFilter;
-		private readonly EcsFilter _initFilter;
 		private readonly CMS _cms;
 		private readonly EcsWorld _world;
 
@@ -22,12 +20,10 @@ namespace ECS.Systems.Battle.Skills
 			_cms = cms;
 			_world = world;
 			_skillFilter = _world.Filter<SkillId>().Inc<UseRequest>().Exc<CooldownComponent>().End();
-			_initFilter = _world.Filter<SkillId>().Inc<InitRequest>().End();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
-			TryInit();
 			foreach (var skillEntity in _skillFilter)
 			{
 				var skillId = _world.GetPool<SkillId>().Get(skillEntity);
@@ -64,33 +60,6 @@ namespace ECS.Systems.Battle.Skills
 				request.TargetEntity = hitableMono.Entity;
 				ref var damage = ref _world.GetPool<Damage>().Get(skillEntity);
 				request.DamageValue = damage.Value;
-			}
-		}
-
-		private void TryInit()
-		{
-			foreach (var skillEntity in _initFilter)
-			{
-				var skillId = _world.GetPool<SkillId>().Get(skillEntity);
-				var config = _cms.GameConfig.Skills.Get(skillId);
-
-				_world.GetPool<Damage>().Add(skillEntity).Value = config.Damage;
-				_world.GetPool<Range>().Add(skillEntity).Value = config.Range;
-				_world.GetPool<SelectedSkill>().Add(skillEntity);
-
-				ref var maskable = ref _world.GetPool<Maskable>().Add(skillEntity);
-
-				var owner = _world.GetPool<ChildComponent>().Get(skillEntity).OwnerEntity;
-				var isEnemy = _world.GetPool<EnemyTeam>().Has(owner);
-				maskable.LayerMask = LayerMask.GetMask(isEnemy ? "Player" : "Enemy");
-
-
-				if (isEnemy)
-				{
-					var sqrRange = config.Range - 1;
-					sqrRange *= sqrRange;
-					_world.GetPool<AiSkillUse>().Add(skillEntity).SqrDistanceToUse = sqrRange;
-				}
 			}
 		}
 	}

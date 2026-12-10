@@ -3,7 +3,6 @@ using ECS.Extensions;
 using ECS.Mono;
 using FPS.Pool;
 using Leopotam.EcsLite;
-using UnityEngine;
 using VContainer;
 
 namespace ECS.Systems.Battle.Health
@@ -14,7 +13,6 @@ namespace ECS.Systems.Battle.Health
 		private readonly EcsFilter _navigationFilter;
 		private readonly EcsFilter _deathFilter;
 		private readonly EcsFilter _hitableFilter;
-		// private readonly EcsFilter _attackFilter;
 		private readonly EcsWorld _world;
 		private readonly IObjectPool _pool;
 
@@ -25,7 +23,6 @@ namespace ECS.Systems.Battle.Health
 			_pool = pool;
 			_navigationFilter = _world.Filter<DeathRequest>().Inc<MonoReference<NavigationAgent>>().End();
 			_hitableFilter = _world.Filter<DeathRequest>().Inc<MonoReference<HitableMono>>().End();
-			// _attackFilter = _world.Filter<DeathRequest>().Inc<AttackComponent>().End();
 			_deathFilter = _world.Filter<DeathRequest>().End();
 		}
 
@@ -33,19 +30,11 @@ namespace ECS.Systems.Battle.Health
 		{
 			ClearNavigation();
 			ClearHitable();
-			// ClearAttack();
-			StartClearTimer();
+			foreach (var entity in _deathFilter)
+			{
+				_world.DestroyLifetimedEntity(entity);
+			}
 		}
-
-		// private void ClearAttack()
-		// {
-		// 	foreach (var entity in _attackFilter)
-		// 	{
-		// 		var hitablePool = _world.GetPool<HealthComponent>();
-		// 		hitablePool.Get(entity).Reference.SetActive(false);
-		// 		hitablePool.Del(entity);
-		// 	}
-		// }
 
 		private void ClearHitable()
 		{

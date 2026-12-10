@@ -23,6 +23,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<EnemySpawnSystem>())
 				.Add(CreateSystem<BattleDifficultySystem>())
 				.Add(CreateSystem<CombatUnitInitSystem>())
+				.Add(CreateSystem<SkillAssemblySystem>())
 				.Add(CreateSystem<HealthBarInitSystem>())
 				.Add(CreateSystem<RitualistCampSpawnSystem>())
 				.Add(CreateSystem<CameraSystem>())
@@ -31,17 +32,21 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<EnemyAggroSystem>())
 				.Add(CreateSystem<TargetFollowSystem>())
 				.Add(CreateSystem<TargetDistanceUpdateSystem>())
-				
+
+				.Add(CreateSystem<PlayerLookCalculationSystem>())
+				.Add(CreateSystem<EnemyAimSystem>())
 				.Add(CreateSystem<InputUseSkillSystem>())
 				.Add(CreateSystem<AiSkillUseSystem>())
 				.Add(CreateSystem<UsePreparationSystem>())
 				.Add(CreateSystem<RaycastAttackSystem>())
-				
+				.Add(CreateSystem<ProjectileLaunchSystem>())
+				.Add(CreateSystem<ArcProjectileTrajectorySystem>())
+				.Add(CreateSystem<ProjectileImpactSystem>())
+
 				.Add(CreateSystem<ImmobilizationSystem>())
 				.Add(CreateSystem<MoveSystem>())
 				.Add(CreateSystem<LinkPositionSystem>())
-				
-				.Add(CreateSystem<PlayerLookCalculationSystem>())
+
 				.Add(CreateSystem<EnemyLookSystem>())
 				.Add(CreateSystem<LookRotationSystem>())
 

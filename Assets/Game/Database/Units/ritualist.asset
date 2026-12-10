@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Database.CombatUnitConfig
   <Health>k__BackingField: 250
   <AggroRadius>k__BackingField: 8
-  <Skills>k__BackingField: 00000000
+  <Skills>k__BackingField: 01000000
   <RotationSpeed>k__BackingField: 7
   <AgentMoveSpeed>k__BackingField: 6
   <AgentAcceleration>k__BackingField: 12

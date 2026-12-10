@@ -42,6 +42,11 @@ namespace ECS.Components
 		public Vector3 Value;
 	}
 
+	public struct AimPoint
+	{
+		public Vector3 Position;
+	}
+
 	public struct CooldownComponent
 	{
 		public float TimeLeft;
