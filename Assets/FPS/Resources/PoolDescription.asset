@@ -37,4 +37,8 @@ MonoBehaviour:
     <Count>k__BackingField: 20
     <Key>k__BackingField: fx_blood
     <PrewarmType>k__BackingField: 0
+  - <Prefab>k__BackingField: {fileID: 1005, guid: 593e0a345bde4c3cb1ca8b7309806b90, type: 3}
+    <Count>k__BackingField: 20
+    <Key>k__BackingField: bomb
+    <PrewarmType>k__BackingField: 0
   renamePoolables: 0

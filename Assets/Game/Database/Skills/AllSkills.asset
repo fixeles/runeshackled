@@ -16,4 +16,6 @@ MonoBehaviour:
     list:
     - Key: 0
       Value: {fileID: 11400000, guid: 19a978320486a884985f7620db92922c, type: 2}
+    - Key: 1
+      Value: {fileID: 11400000, guid: 4c58d3a4d64840afac9b85eb720f4335, type: 2}
     keyCollision: 0
