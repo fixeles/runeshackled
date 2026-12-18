@@ -1,9 +1,14 @@
+using Enum;
 using UnityEngine;
 
 namespace ECS.Mono
 {
-	public class RitualistCampMono : MonoBehaviour
+	public class RitualistCampMono : InteractableView
 	{
+		[SerializeField] private UnitId _enemyId = UnitId.ritualist;
+
+		public UnitId EnemyId => _enemyId;
+
 		public Transform[] GetSpawnPoints()
 		{
 			var spawnPoints = new Transform[transform.childCount];
