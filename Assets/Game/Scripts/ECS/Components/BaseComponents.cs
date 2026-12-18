@@ -42,6 +42,27 @@ namespace ECS.Components
 		public Vector3 Value;
 	}
 
+	public struct InteractableComponent
+	{
+		public float InteractionRadius;
+	}
+
+	public struct InteractionTarget
+	{
+		public int Entity;
+	}
+
+	public struct BattleEncounterComponent
+	{
+		public UnitId EnemyId;
+		public Vector3[] SpawnPositions;
+	}
+
+	public struct EncounterEnemyComponent
+	{
+		public int EncounterEntity;
+	}
+
 	public struct AimPoint
 	{
 		public Vector3 Position;
