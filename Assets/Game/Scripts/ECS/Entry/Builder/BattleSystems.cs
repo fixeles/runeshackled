@@ -2,6 +2,7 @@
 using ECS.Systems.Battle;
 using ECS.Systems.Battle.Health;
 using ECS.Systems.Battle.Skills;
+using ECS.Systems.Interaction;
 using ECS.Systems.UI;
 using ECS.Systems.Look;
 using ECS.Systems.Move;
@@ -53,7 +54,9 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<HealthBarProjectionSystem>())
 				.Add(CreateSystem<HitSystem>())
 				.Add(CreateSystem<DamageSystem>())
+				.Add(CreateSystem<InteractionSystem>())
 				.Add(CreateSystem<DeathSystem>())
+				.Add(CreateSystem<BattleEncounterSystem>())
 				.Add(CreateSystem<LevelTargetTrackerSystem>())
 				.Add(CreateSystem<PlayerDeathSystem>());
 		}
