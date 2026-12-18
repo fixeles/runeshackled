@@ -1,7 +1,9 @@
 using ECS.Components;
+using ECS.Extensions;
 using ECS.FSM;
 using ECS.Mono;
 using Leopotam.EcsLite;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
 
@@ -87,8 +89,7 @@ namespace ECS.Systems.Interaction
 			var targetPool = _world.GetPool<InteractionTarget>();
 			var interactablePool = _world.GetPool<InteractableComponent>();
 			var positionPool = _world.GetPool<PositionComponent>();
-			var requestPool = _world.GetPool<InteractRequest>();
-
+Debug.Log(123);
 			foreach (var playerEntity in _playerFilter)
 			{
 				if (!targetPool.Has(playerEntity))
@@ -109,6 +110,7 @@ namespace ECS.Systems.Interaction
 					continue;
 				}
 
+				var requestPool = _world.GetPool<InteractRequest>();
 				requestPool.GetOrAdd(targetEntity);
 				ClearTarget(playerEntity);
 			}

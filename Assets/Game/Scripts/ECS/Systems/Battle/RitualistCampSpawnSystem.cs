@@ -1,4 +1,5 @@
 using ECS.Components;
+using ECS.Extensions;
 using ECS.FSM;
 using ECS.Mono;
 using Leopotam.EcsLite;
