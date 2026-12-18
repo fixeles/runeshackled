@@ -6,6 +6,8 @@
 
 	public struct LevelTarget { }
 
+	public struct BattleEncounterInProgress { }
+
 	public struct SelectedSkill { }
 	
 	public struct AiMovable { }
