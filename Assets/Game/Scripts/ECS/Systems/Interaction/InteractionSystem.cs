@@ -72,14 +72,14 @@ namespace ECS.Systems.Interaction
 			}
 
 			var targetPool = _world.GetPool<InteractionTarget>();
-			if (targetPool.Has(playerEntity) && targetPool.Get(playerEntity).Entity == nearestEntity)
+			if (targetPool.Has(playerEntity) && targetPool.Get(playerEntity).TargetEntity == nearestEntity)
 				return;
 
 			ClearTarget(playerEntity);
 			if (nearestEntity < 0)
 				return;
 
-			targetPool.Add(playerEntity).Entity = nearestEntity;
+			targetPool.Add(playerEntity).TargetEntity = nearestEntity;
 			_world.GetPool<MonoReference<InteractableView>>()
 				.Get(nearestEntity).Reference.SetOutlineEnabled(true);
 		}
@@ -95,7 +95,7 @@ Debug.Log(123);
 				if (!targetPool.Has(playerEntity))
 					continue;
 
-				var targetEntity = targetPool.Get(playerEntity).Entity;
+				var targetEntity = targetPool.Get(playerEntity).TargetEntity;
 				if (!interactablePool.Has(targetEntity) || !positionPool.Has(targetEntity))
 				{
 					ClearTarget(playerEntity);
@@ -128,7 +128,7 @@ Debug.Log(123);
 			if (!targetPool.Has(playerEntity))
 				return;
 
-			var targetEntity = targetPool.Get(playerEntity).Entity;
+			var targetEntity = targetPool.Get(playerEntity).TargetEntity;
 			var viewPool = _world.GetPool<MonoReference<InteractableView>>();
 			if (viewPool.Has(targetEntity))
 			{

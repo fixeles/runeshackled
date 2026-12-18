@@ -49,7 +49,7 @@ namespace ECS.Components
 
 	public struct InteractionTarget
 	{
-		public int Entity;
+		public int TargetEntity;
 	}
 
 	public struct BattleEncounterComponent

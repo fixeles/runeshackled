@@ -24,7 +24,7 @@ namespace ECS.Systems.Battle
 				.Inc<InteractRequest>()
 				.End();
 			_inProgressFilter = world.Filter<BattleEncounterComponent>()
-				.Inc<BattleEncounterInProgress>()
+				.Inc<EncounterInProgress>()
 				.End();
 			_enemyFilter = world.Filter<EncounterEnemyComponent>().End();
 		}
@@ -45,7 +45,7 @@ namespace ECS.Systems.Battle
 			var interactablePool = _world.GetPool<InteractableComponent>();
 			var levelTargetPool = _world.GetPool<LevelTarget>();
 			var encounterPool = _world.GetPool<BattleEncounterComponent>();
-			var progressPool = _world.GetPool<BattleEncounterInProgress>();
+			var progressPool = _world.GetPool<EncounterInProgress>();
 
 			foreach (var encounterEntity in _requestsToProcess)
 			{
@@ -91,7 +91,7 @@ namespace ECS.Systems.Battle
 					_completedEncounters.Add(encounterEntity);
 			}
 
-			var progressPool = _world.GetPool<BattleEncounterInProgress>();
+			var progressPool = _world.GetPool<EncounterInProgress>();
 			foreach (var encounterEntity in _completedEncounters)
 			{
 				progressPool.Del(encounterEntity);
