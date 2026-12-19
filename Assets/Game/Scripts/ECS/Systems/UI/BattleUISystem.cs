@@ -36,7 +36,9 @@ namespace ECS.Systems.UI
 
 			foreach (var playerEntity in _playerFilter)
 			{
-				healthPool.Get(playerEntity).HealthChangedEvent += window.UpdateHealthBar;
+				var health = healthPool.Get(playerEntity);
+				health.HealthChangedEvent += window.UpdateHealthBar;
+				window.UpdateHealthBar(health.CurrentHealth, health.MaxHealth);
 			}
 		}
 
@@ -53,7 +55,7 @@ namespace ECS.Systems.UI
 					var completedLoops = _ecsWorld.GetPool<DifficultyComponent>().Get(entity).Value.Value;
 					var totalSeconds = Mathf.FloorToInt(completedLoops * timer.LoopTime + timer.LoopTime - timer.TimeLeft);
 
-					window.UpdateBattleTimer($"{totalSeconds / 60:00}:{totalSeconds % 60:00}");
+					window.UpdateBattleTimer($" {totalSeconds / 60:00}:{totalSeconds % 60:00}");
 				}
 			}
 		}
