@@ -23,6 +23,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<PlayerSpawnSystem>())
 				.Add(CreateSystem<EnemySpawnSystem>())
 				.Add(CreateSystem<BattleDifficultySystem>())
+				.Add(CreateSystem<BattleEncounterSystem>())
 				.Add(CreateSystem<CombatUnitInitSystem>())
 				.Add(CreateSystem<SkillAssemblySystem>())
 				.Add(CreateSystem<HealthBarInitSystem>())
@@ -56,7 +57,6 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<DamageSystem>())
 				.Add(CreateSystem<InteractionSystem>())
 				.Add(CreateSystem<DeathSystem>())
-				.Add(CreateSystem<BattleEncounterSystem>())
 				.Add(CreateSystem<LevelTargetTrackerSystem>())
 				.Add(CreateSystem<PlayerDeathSystem>());
 		}
