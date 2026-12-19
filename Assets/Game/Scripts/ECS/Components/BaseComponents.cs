@@ -42,6 +42,16 @@ namespace ECS.Components
 		public Vector3 Value;
 	}
 
+	public struct InteractionTarget
+	{
+		public int TargetEntity;
+	}
+
+	public struct EncounterEnemyComponent
+	{
+		public int EncounterEntity;
+	}
+
 	public struct AimPoint
 	{
 		public Vector3 Position;

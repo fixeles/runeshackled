@@ -2,6 +2,7 @@
 using ECS.Systems.Battle;
 using ECS.Systems.Battle.Health;
 using ECS.Systems.Battle.Skills;
+using ECS.Systems.Interaction;
 using ECS.Systems.UI;
 using ECS.Systems.Look;
 using ECS.Systems.Move;
@@ -22,10 +23,11 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<PlayerSpawnSystem>())
 				.Add(CreateSystem<EnemySpawnSystem>())
 				.Add(CreateSystem<BattleDifficultySystem>())
+				.Add(CreateSystem<BattleEncounterSystem>())
 				.Add(CreateSystem<CombatUnitInitSystem>())
 				.Add(CreateSystem<SkillAssemblySystem>())
 				.Add(CreateSystem<HealthBarInitSystem>())
-				.Add(CreateSystem<RitualistCampSpawnSystem>())
+				.Add(CreateSystem<BattleEncounterInitSystem>())
 				.Add(CreateSystem<CameraSystem>())
 
 				.Add(CreateSystem<TargetResetSystem>()) //before aggro
@@ -53,6 +55,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<HealthBarProjectionSystem>())
 				.Add(CreateSystem<HitSystem>())
 				.Add(CreateSystem<DamageSystem>())
+				.Add(CreateSystem<InteractionSystem>())
 				.Add(CreateSystem<DeathSystem>())
 				.Add(CreateSystem<LevelTargetTrackerSystem>())
 				.Add(CreateSystem<PlayerDeathSystem>());

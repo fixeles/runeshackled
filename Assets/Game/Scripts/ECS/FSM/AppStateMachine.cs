@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using JetBrains.Lifetimes;
 using Leopotam.EcsLite;
 
@@ -56,9 +55,9 @@ namespace ECS.FSM
 
 		private class HandlersBuilder
 		{
-			private HashSet<IStateEnter> _enterHandlers = new();
-			private HashSet<IStateUpdate> _updateHandlers = new();
-			private HashSet<IStateExit> _exitHandlers = new();
+			private readonly List<IStateEnter> _enterHandlers = new();
+			private readonly List<IStateUpdate> _updateHandlers = new();
+			private readonly List<IStateExit> _exitHandlers = new();
 
 			public void Build(
 				out IStateEnter[] enterHandlers,
@@ -68,10 +67,6 @@ namespace ECS.FSM
 				enterHandlers = _enterHandlers.ToArray();
 				updateHandlers = _updateHandlers.ToArray();
 				exitHandlers = _exitHandlers.ToArray();
-
-				_enterHandlers = null;
-				_updateHandlers = null;
-				_exitHandlers = null;
 			}
 
 			public void Add(IStateHandler state)
@@ -112,8 +107,8 @@ namespace ECS.FSM
 
 			public void Exit()
 			{
-				foreach (var handle in _exitHandlers)
-					handle.Exit();
+				for (var i = _exitHandlers.Length - 1; i >= 0; i--)
+					_exitHandlers[i].Exit();
 			}
 		}
 	}
