@@ -17,7 +17,7 @@ namespace ECS.Systems.Battle
 		{
 			_world = world;
 			_requestFilter = world.Filter<MonoReference<BattleEncounterMono>>()
-				.Inc<InteractableComponent>()
+				.Inc<MonoReference<InteractableView>>()
 				.Inc<InteractRequest>()
 				.End();
 			_inProgressFilter = world.Filter<MonoReference<BattleEncounterMono>>()
@@ -35,26 +35,28 @@ namespace ECS.Systems.Battle
 		private void TryStartEncounters()
 		{
 			var progressPool = _world.GetPool<InProgress>();
-
+			var interactablePool = _world.GetPool<MonoReference<InteractableView>>();
+			var requestPool = _world.GetPool<InteractRequest>();
+			var levelTargetPool = _world.GetPool<LevelTarget>();
+			var encounterPool = _world.GetPool<MonoReference<BattleEncounterMono>>();
+			var lifetimePool = _world.GetPool<LifetimeComponent>();
+			var enemyPool = _world.GetPool<EncounterEnemyComponent>();
+			
 			foreach (var encounterEntity in _requestFilter)
 			{
-				_world.GetPool<InteractRequest>().Del(encounterEntity);
-				_world.GetPool<InteractableComponent>().Del(encounterEntity);
-
-				var levelTargetPool = _world.GetPool<LevelTarget>();
+				requestPool.Del(encounterEntity);
+				interactablePool.Del(encounterEntity);
 				if (levelTargetPool.Has(encounterEntity))
 					levelTargetPool.Del(encounterEntity);
 
-				var encounter = _world.GetPool<MonoReference<BattleEncounterMono>>().Get(encounterEntity).Reference;
-				var lifetime = _world.GetPool<LifetimeComponent>().Get(encounterEntity).Lifetime;
-
+				var encounter = encounterPool.Get(encounterEntity).Reference;
+				var lifetime = lifetimePool.Get(encounterEntity).Lifetime;
 				foreach (var spawnPosition in encounter.SpawnPoints)
 				{
 					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition.position);
-					_world.GetPool<LevelTarget>().Add(enemyEntity);
-					_world.GetPool<EncounterEnemyComponent>().Add(enemyEntity).EncounterEntity = encounterEntity;
+					levelTargetPool.Add(enemyEntity);
+					enemyPool.Add(enemyEntity).EncounterEntity = encounterEntity;
 				}
-
 
 				progressPool.Add(encounterEntity);
 			}
@@ -63,6 +65,7 @@ namespace ECS.Systems.Battle
 		private void CompleteFinishedEncounters()
 		{
 			var encounterEnemyPool = _world.GetPool<EncounterEnemyComponent>();
+			var progressPool = _world.GetPool<InProgress>();
 
 			foreach (var encounterEntity in _inProgressFilter)
 			{
@@ -76,11 +79,10 @@ namespace ECS.Systems.Battle
 					break;
 				}
 
-				if (hasAliveEnemies) 
+				if (hasAliveEnemies)
 					continue;
-				
+
 				// TODO: Выдать награду за завершение Battle Encounter.
-				var progressPool = _world.GetPool<InProgress>();
 				progressPool.Del(encounterEntity);
 			}
 		}
