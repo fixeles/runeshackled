@@ -81,7 +81,7 @@ namespace ECS.Systems.Interaction
 
 			targetPool.Add(playerEntity).TargetEntity = nearestEntity;
 			_world.GetPool<MonoReference<InteractableView>>()
-				.Get(nearestEntity).Reference.SetOutlineEnabled(true);
+				.Get(nearestEntity).Reference.SetHighlight(true);
 		}
 
 		private void TryInteract(InputAction.CallbackContext callbackContext)
@@ -89,12 +89,8 @@ namespace ECS.Systems.Interaction
 			var targetPool = _world.GetPool<InteractionTarget>();
 			var interactablePool = _world.GetPool<InteractableComponent>();
 			var positionPool = _world.GetPool<PositionComponent>();
-Debug.Log(123);
 			foreach (var playerEntity in _playerFilter)
 			{
-				if (!targetPool.Has(playerEntity))
-					continue;
-
 				var targetEntity = targetPool.Get(playerEntity).TargetEntity;
 				if (!interactablePool.Has(targetEntity) || !positionPool.Has(targetEntity))
 				{
@@ -134,7 +130,7 @@ Debug.Log(123);
 			{
 				var view = viewPool.Get(targetEntity).Reference;
 				if (view != null)
-					view.SetOutlineEnabled(false);
+					view.SetHighlight(false);
 			}
 
 			targetPool.Del(playerEntity);

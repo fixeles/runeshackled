@@ -7,20 +7,15 @@ namespace ECS.Mono
 		private const float DefaultInteractionRadius = 3f;
 
 		[SerializeField] private float _interactionRadius = DefaultInteractionRadius;
-		[SerializeField] private Behaviour[] _outlineEffects;
+		[SerializeField] private GameObject _interactHighlight;
 
 		public float InteractionRadius => _interactionRadius;
 
-		public void SetOutlineEnabled(bool enabled)
+		private void Awake()
 		{
-			if (_outlineEffects == null)
-				return;
-
-			foreach (var outlineEffect in _outlineEffects)
-			{
-				if (outlineEffect != null)
-					outlineEffect.enabled = enabled;
-			}
+			_interactHighlight.SetActive(false);
 		}
+
+		public void SetHighlight(bool isEnabled) => _interactHighlight.SetActive(isEnabled);
 	}
 }

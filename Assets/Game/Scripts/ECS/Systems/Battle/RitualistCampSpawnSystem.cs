@@ -37,8 +37,7 @@ namespace ECS.Systems.Battle
 
 				foreach (var camp in camps)
 				{
-					var spawnPoints = camp.GetSpawnPoints();
-					if (spawnPoints.Length == 0)
+					if (camp.SpawnPoints.Length == 0)
 						continue;
 
 					var encounterEntity = _world.CreateLifetimedEntity(lifetime);
@@ -49,10 +48,10 @@ namespace ECS.Systems.Battle
 
 					ref var encounter = ref _world.GetPool<BattleEncounterComponent>().Add(encounterEntity);
 					encounter.EnemyId = camp.EnemyId;
-					encounter.SpawnPositions = new Vector3[spawnPoints.Length];
+					encounter.SpawnPositions = new Vector3[camp.SpawnPoints.Length];
 
-					for (var i = 0; i < spawnPoints.Length; i++)
-						encounter.SpawnPositions[i] = spawnPoints[i].position;
+					for (var i = 0; i < camp.SpawnPoints.Length; i++)
+						encounter.SpawnPositions[i] = camp.SpawnPoints[i].position;
 				}
 
 				return;
