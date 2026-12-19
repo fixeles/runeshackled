@@ -33,7 +33,7 @@ namespace ECS.Systems.Battle
 		}
 
 		private void TryStartEncounters()
-		{ 
+		{
 			foreach (var encounterEntity in _requestFilter)
 			{
 				var requestPool = _world.GetPool<InteractRequest>();
@@ -62,9 +62,10 @@ namespace ECS.Systems.Battle
 			foreach (var encounterEntity in _inProgressFilter)
 			{
 				var hasAliveEnemies = false;
+				var encounterEnemyPool = _world.GetPool<EncounterEnemyComponent>();
 				foreach (var enemyEntity in _enemyFilter)
 				{
-					if (_world.GetPool<EncounterEnemyComponent>().Get(enemyEntity).EncounterEntity != encounterEntity)
+					if (encounterEnemyPool.Get(enemyEntity).EncounterEntity != encounterEntity)
 						continue;
 
 					hasAliveEnemies = true;
