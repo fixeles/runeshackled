@@ -42,11 +42,6 @@ namespace ECS.Components
 		public Vector3 Value;
 	}
 
-	public struct InteractableComponent
-	{
-		public float InteractionRadius;
-	}
-
 	public struct InteractionTarget
 	{
 		public int TargetEntity;
