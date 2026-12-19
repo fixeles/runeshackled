@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6d5f7550f42401bbe579710d00c647c, type: 3}
   m_Name: bomb_throw
   m_EditorClassIdentifier: Assembly-CSharp::Database.SkillConfig
+  <Icon>k__BackingField: {fileID: 21300000, guid: 90244d1c4a3594fe6a9d24744f9140ce, type: 3}
   <Modules>k__BackingField:
   - {fileID: 11400000, guid: 809d7ac02cff10e4e97eafd866074d7e, type: 2}
   - {fileID: 11400000, guid: 909142b715597424ea51fc542fa9d000, type: 2}

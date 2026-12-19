@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6d5f7550f42401bbe579710d00c647c, type: 3}
   m_Name: melee_attack
   m_EditorClassIdentifier: Assembly-CSharp::Database.SkillConfig
+  <Icon>k__BackingField: {fileID: 21300000, guid: c5a853945a6504c82982db4846834ec1, type: 3}
+  <Modules>k__BackingField: []
   <Damage>k__BackingField: 50
   <Range>k__BackingField: 3
   <Cooldown>k__BackingField: 0
