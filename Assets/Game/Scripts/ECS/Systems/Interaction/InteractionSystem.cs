@@ -89,8 +89,13 @@ namespace ECS.Systems.Interaction
 			var targetPool = _world.GetPool<InteractionTarget>();
 			var interactablePool = _world.GetPool<InteractableComponent>();
 			var positionPool = _world.GetPool<PositionComponent>();
+			var requestPool = _world.GetPool<InteractRequest>();
+
 			foreach (var playerEntity in _playerFilter)
 			{
+				if (!targetPool.Has(playerEntity))
+					continue;
+
 				var targetEntity = targetPool.Get(playerEntity).TargetEntity;
 				if (!interactablePool.Has(targetEntity) || !positionPool.Has(targetEntity))
 				{
@@ -106,7 +111,6 @@ namespace ECS.Systems.Interaction
 					continue;
 				}
 
-				var requestPool = _world.GetPool<InteractRequest>();
 				requestPool.GetOrAdd(targetEntity);
 				ClearTarget(playerEntity);
 			}
