@@ -34,14 +34,13 @@ namespace ECS.Systems.Battle.Skills
 
 		public void Run(IEcsSystems systems)
 		{
-			var aimPointPool = _world.GetPool<AimPoint>();
-			var targetPool = _world.GetPool<HasTargetComponent>();
-			var positionPool = _world.GetPool<PositionComponent>();
-			var maskPool = _world.GetPool<Maskable>();
-			var aoePool = _world.GetPool<AoeSkillComponent>();
-
 			foreach (var skillEntity in _skillFilter)
 			{
+				var aimPointPool = _world.GetPool<AimPoint>();
+				var targetPool = _world.GetPool<HasTargetComponent>();
+				var positionPool = _world.GetPool<PositionComponent>();
+				var maskPool = _world.GetPool<Maskable>();
+				var aoePool = _world.GetPool<AoeSkillComponent>();
 				var ownerEntity = _world.GetPool<ChildComponent>().Get(skillEntity).OwnerEntity;
 				var skill = _world.GetPool<ProjectileSkillComponent>().Get(skillEntity);
 				if (string.IsNullOrEmpty(skill.PoolKey) || !aimPointPool.Has(ownerEntity))
