@@ -41,6 +41,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5544341435783808196}
   - component: {fileID: 2976427770928662782}
+  - component: {fileID: 624011077028202699}
   m_Layer: 0
   m_Name: Ritualist Spawn
   m_TagString: Untagged
@@ -78,11 +79,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c776279599b04b73a5e997874c4f24c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ECS.Mono.RitualistCampMono
-  _interactionRadius: 3
-  _interactHighlight: {fileID: 8656014879594600447}
   _enemyId: 2
   <SpawnPoints>k__BackingField:
   - {fileID: 745893538736512082}
+--- !u!114 &624011077028202699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1832068503906933544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0736a536bdd0b84bbc1c349ef845d97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ECS.Mono.InteractableView
+  _interactionRadius: 3
+  _interactHighlight: {fileID: 8656014879594600447}
 --- !u!1 &3001386443576902567
 GameObject:
   m_ObjectHideFlags: 0

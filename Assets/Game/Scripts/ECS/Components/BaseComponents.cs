@@ -52,12 +52,6 @@ namespace ECS.Components
 		public int TargetEntity;
 	}
 
-	public struct BattleEncounterComponent
-	{
-		public UnitId EnemyId;
-		public Vector3[] SpawnPositions;
-	}
-
 	public struct EncounterEnemyComponent
 	{
 		public int EncounterEntity;

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ECS.Mono
 {
-	public class RitualistCampMono : InteractableView
+	public class BattleEncounterMono : MonoBehaviour
 	{
 		[SerializeField] private UnitId _enemyId = UnitId.ritualist;
 		[field: SerializeField] public Transform [] SpawnPoints { get; private set; }

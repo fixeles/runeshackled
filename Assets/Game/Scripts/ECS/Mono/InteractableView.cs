@@ -4,9 +4,7 @@ namespace ECS.Mono
 {
 	public class InteractableView : MonoBehaviour
 	{
-		private const float DefaultInteractionRadius = 3f;
-
-		[SerializeField] private float _interactionRadius = DefaultInteractionRadius;
+		[SerializeField] private float _interactionRadius = 3;
 		[SerializeField] private GameObject _interactHighlight;
 
 		public float InteractionRadius => _interactionRadius;

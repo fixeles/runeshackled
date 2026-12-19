@@ -26,7 +26,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<CombatUnitInitSystem>())
 				.Add(CreateSystem<SkillAssemblySystem>())
 				.Add(CreateSystem<HealthBarInitSystem>())
-				.Add(CreateSystem<RitualistCampSpawnSystem>())
+				.Add(CreateSystem<BattleEncounterInitSystem>())
 				.Add(CreateSystem<CameraSystem>())
 
 				.Add(CreateSystem<TargetResetSystem>()) //before aggro

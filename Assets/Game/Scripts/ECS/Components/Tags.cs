@@ -6,7 +6,7 @@
 
 	public struct LevelTarget { }
 
-	public struct EncounterInProgress { }
+	public struct InProgress { }
 
 	public struct SelectedSkill { }
 	

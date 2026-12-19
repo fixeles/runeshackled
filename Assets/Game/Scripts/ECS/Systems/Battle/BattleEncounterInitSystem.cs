@@ -3,13 +3,12 @@ using ECS.Extensions;
 using ECS.FSM;
 using ECS.Mono;
 using Leopotam.EcsLite;
-using UnityEngine;
 using VContainer;
 using Lifetime = JetBrains.Lifetimes.Lifetime;
 
 namespace ECS.Systems.Battle
 {
-	public class RitualistCampSpawnSystem : IStateEnter, IEcsSystem
+	public class BattleEncounterInitSystem : IStateEnter, IEcsSystem
 	{
 		private readonly EcsWorld _world;
 		private readonly EcsFilter _levelFilter;
@@ -17,7 +16,7 @@ namespace ECS.Systems.Battle
 		public AppState TargetState => AppState.Battle;
 
 		[Inject]
-		public RitualistCampSpawnSystem(EcsWorld world)
+		public BattleEncounterInitSystem(EcsWorld world)
 		{
 			_world = world;
 			_levelFilter = world.Filter<MonoReference<LevelView>>().End();
@@ -33,7 +32,7 @@ namespace ECS.Systems.Battle
 			foreach (var levelEntity in _levelFilter)
 			{
 				var level = _world.GetPool<MonoReference<LevelView>>().Get(levelEntity).Reference;
-				var camps = level.GetComponentsInChildren<RitualistCampMono>(true);
+				var camps = level.GetComponentsInChildren<BattleEncounterMono>(true);
 
 				foreach (var camp in camps)
 				{
@@ -41,17 +40,10 @@ namespace ECS.Systems.Battle
 						continue;
 
 					var encounterEntity = _world.CreateLifetimedEntity(lifetime);
-					_world.GetPool<MonoReference<InteractableView>>().Add(encounterEntity).Reference = camp;
-					_world.GetPool<InteractableComponent>().Add(encounterEntity).InteractionRadius = camp.InteractionRadius;
-					_world.GetPool<PositionComponent>().Add(encounterEntity).Value = camp.transform.position;
+					_world.GetPool<MonoReference<BattleEncounterMono>>().Add(encounterEntity).Reference = camp;
+					_world.GetPool<MonoReference<InteractableView>>().Add(encounterEntity).Reference = camp.GetComponent<InteractableView>();
+					_world.GetPool<PositionComponent>().Add(encounterEntity).Value = camp.transform.position; //убрать
 					_world.GetPool<LevelTarget>().Add(encounterEntity);
-
-					ref var encounter = ref _world.GetPool<BattleEncounterComponent>().Add(encounterEntity);
-					encounter.EnemyId = camp.EnemyId;
-					encounter.SpawnPositions = new Vector3[camp.SpawnPoints.Length];
-
-					for (var i = 0; i < camp.SpawnPoints.Length; i++)
-						encounter.SpawnPositions[i] = camp.SpawnPoints[i].position;
 				}
 
 				return;
