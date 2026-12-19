@@ -14,11 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Common.AssetProvider
   <Sprites>k__BackingField:
     _container:
-      list:
-      - Key: bomb_skill
-        Value: {fileID: 21300000, guid: 90244d1c4a3594fe6a9d24744f9140ce, type: 3}
-      - Key: melee_attack_skill
-        Value: {fileID: 21300000, guid: c5a853945a6504c82982db4846834ec1, type: 3}
+      list: []
       keyCollision: 0
   <Prefabs>k__BackingField:
     <HubView>k__BackingField: {fileID: 6414213284480505234, guid: b0b8c770cbe78594c9c3c0f67558f715, type: 3}
