@@ -56,22 +56,19 @@ namespace ECS.Systems.Interaction
 			var nearestEntity = -1;
 			var nearestDistance = float.MaxValue;
 
-			if (_interactableFilter.GetEntitiesCount() > 0)
+			var positionPool = _world.GetPool<PositionComponent>();
+			var viewPool = _world.GetPool<MonoReference<InteractableView>>();
+
+			foreach (var interactableEntity in _interactableFilter)
 			{
-				var positionPool = _world.GetPool<PositionComponent>();
-				var viewPool = _world.GetPool<MonoReference<InteractableView>>();
+				var view = viewPool.Get(interactableEntity).Reference;
+				var radius = view.InteractionRadius;
+				var sqrDistance = (positionPool.Get(interactableEntity).Value - playerPosition).sqrMagnitude;
+				if (sqrDistance > radius * radius || sqrDistance >= nearestDistance)
+					continue;
 
-				foreach (var interactableEntity in _interactableFilter)
-				{
-					var view = viewPool.Get(interactableEntity).Reference;
-					var radius = view.InteractionRadius;
-					var sqrDistance = (positionPool.Get(interactableEntity).Value - playerPosition).sqrMagnitude;
-					if (sqrDistance > radius * radius || sqrDistance >= nearestDistance)
-						continue;
-
-					nearestEntity = interactableEntity;
-					nearestDistance = sqrDistance;
-				}
+				nearestEntity = interactableEntity;
+				nearestDistance = sqrDistance;
 			}
 
 			var targetPool = _world.GetPool<InteractionTarget>();
