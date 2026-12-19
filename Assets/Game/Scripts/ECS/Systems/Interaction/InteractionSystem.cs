@@ -23,8 +23,7 @@ namespace ECS.Systems.Interaction
 			_world = world;
 			_inputs = inputs;
 			_playerFilter = world.Filter<PlayerCharacter>().Inc<PositionComponent>().End();
-			_interactableFilter = world.Filter<InteractableComponent>()
-				.Inc<PositionComponent>()
+			_interactableFilter = world.Filter<PositionComponent>()
 				.Inc<MonoReference<InteractableView>>()
 				.End();
 		}
@@ -54,14 +53,15 @@ namespace ECS.Systems.Interaction
 		private void UpdateTarget(int playerEntity)
 		{
 			var playerPosition = _world.GetPool<PositionComponent>().Get(playerEntity).Value;
-			var interactablePool = _world.GetPool<InteractableComponent>();
 			var positionPool = _world.GetPool<PositionComponent>();
+			var viewPool = _world.GetPool<MonoReference<InteractableView>>();
 			var nearestEntity = -1;
 			var nearestDistance = float.MaxValue;
 
 			foreach (var interactableEntity in _interactableFilter)
 			{
-				var radius = interactablePool.Get(interactableEntity).InteractionRadius;
+				var view = viewPool.Get(interactableEntity).Reference;
+				var radius = view.InteractionRadius;
 				var sqrDistance = (positionPool.Get(interactableEntity).Value - playerPosition).sqrMagnitude;
 				if (sqrDistance > radius * radius || sqrDistance >= nearestDistance)
 					continue;
@@ -79,14 +79,13 @@ namespace ECS.Systems.Interaction
 				return;
 
 			targetPool.Add(playerEntity).TargetEntity = nearestEntity;
-			_world.GetPool<MonoReference<InteractableView>>()
-				.Get(nearestEntity).Reference.SetHighlight(true);
+			viewPool.Get(nearestEntity).Reference.SetHighlight(true);
 		}
 
 		private void TryInteract(InputAction.CallbackContext callbackContext)
 		{
 			var targetPool = _world.GetPool<InteractionTarget>();
-			var interactablePool = _world.GetPool<InteractableComponent>();
+			var viewPool = _world.GetPool<MonoReference<InteractableView>>();
 			var positionPool = _world.GetPool<PositionComponent>();
 			var requestPool = _world.GetPool<InteractRequest>();
 
@@ -96,13 +95,13 @@ namespace ECS.Systems.Interaction
 					continue;
 
 				var targetEntity = targetPool.Get(playerEntity).TargetEntity;
-				if (!interactablePool.Has(targetEntity) || !positionPool.Has(targetEntity))
+				if (!viewPool.Has(targetEntity) || !positionPool.Has(targetEntity))
 				{
 					ClearTarget(playerEntity);
 					continue;
 				}
 
-				var radius = interactablePool.Get(targetEntity).InteractionRadius;
+				var radius = viewPool.Get(targetEntity).Reference.InteractionRadius;
 				var sqrDistance = (positionPool.Get(targetEntity).Value - positionPool.Get(playerEntity).Value).sqrMagnitude;
 				if (sqrDistance > radius * radius)
 				{
@@ -130,11 +129,7 @@ namespace ECS.Systems.Interaction
 			var targetEntity = targetPool.Get(playerEntity).TargetEntity;
 			var viewPool = _world.GetPool<MonoReference<InteractableView>>();
 			if (viewPool.Has(targetEntity))
-			{
-				var view = viewPool.Get(targetEntity).Reference;
-				if (view != null)
-					view.SetHighlight(false);
-			}
+				viewPool.Get(targetEntity).Reference.SetHighlight(false);
 
 			targetPool.Del(playerEntity);
 		}
