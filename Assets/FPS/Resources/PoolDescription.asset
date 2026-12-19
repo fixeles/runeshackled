@@ -41,4 +41,8 @@ MonoBehaviour:
     <Count>k__BackingField: 20
     <Key>k__BackingField: bomb
     <PrewarmType>k__BackingField: 0
+  - <Prefab>k__BackingField: {fileID: 6426926964146841928, guid: 8f38dfabc221ed34cbdc1fc311d8edf6, type: 3}
+    <Count>k__BackingField: 3
+    <Key>k__BackingField: 
+    <PrewarmType>k__BackingField: 0
   renamePoolables: 0
