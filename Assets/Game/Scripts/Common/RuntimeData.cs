@@ -4,6 +4,6 @@ namespace Common
 {
 	public class RuntimeData
 	{
-		public string SelectedWeapon = SkillId.melee_attack.ToString();
+		public WeaponId SelectedWeapon = WeaponId.Sword;
 	}
 }
