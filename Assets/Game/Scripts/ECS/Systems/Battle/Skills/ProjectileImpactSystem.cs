@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ECS.Components;
 using ECS.Extensions;
+using ECS.FSM;
 using ECS.Mono;
 using Leopotam.EcsLite;
 using UnityEngine;
@@ -32,7 +33,7 @@ namespace ECS.Systems.Battle.Skills
 				else
 					ApplyDirectImpact(projectile);
 
-				_world.DestroyLifetimedEntity(projectileEntity);
+				_world.DelEntity(projectileEntity);
 			}
 		}
 
@@ -74,14 +75,15 @@ namespace ECS.Systems.Battle.Skills
 		private void AddHitAndDamage(ProjectileComponent projectile, int targetEntity, Vector3 hitPoint,
 			Vector3 hitNormal, float damageMultiplier)
 		{
-			var hitEntity = _world.NewEntity();
+			var appStateLifetime = StateMachineHelper.GetAppStateLifetime(_world);
+			var hitEntity = _world.NewEntity(appStateLifetime);
 			ref var hitRequest = ref _world.GetPool<HitRequest>().Add(hitEntity);
 			hitRequest.SourceEntity = projectile.SourceEntity;
 			hitRequest.TargetEntity = targetEntity;
 			hitRequest.HitPoint = hitPoint;
 			hitRequest.HitNormal = hitNormal;
 
-			var damageEntity = _world.NewEntity();
+			var damageEntity = _world.NewEntity(targetEntity);
 			ref var damageRequest = ref _world.GetPool<DamageRequest>().Add(damageEntity);
 			damageRequest.SourceEntity = projectile.SourceEntity;
 			damageRequest.TargetEntity = targetEntity;

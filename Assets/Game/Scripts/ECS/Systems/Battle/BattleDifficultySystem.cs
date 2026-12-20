@@ -1,5 +1,4 @@
 using ECS.Components;
-using ECS.Extensions;
 using ECS.FSM;
 using JetBrains.Collections.Viewable;
 using Leopotam.EcsLite;
@@ -22,7 +21,7 @@ namespace ECS.Systems.Battle
 
 		public void Enter(Lifetime lifetime)
 		{
-			var entity = _world.CreateLifetimedEntity(lifetime);
+			var entity = _world.NewEntity(lifetime);
 			_world.GetPool<DifficultyComponent>().Add(entity).Value = new ViewableProperty<int>(0);
 			ref var timer = ref _world.GetPool<TimerComponent>().Add(entity);
 			timer.LoopTime = DifficultyIncreaseInterval;

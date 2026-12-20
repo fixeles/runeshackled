@@ -19,7 +19,7 @@ namespace ECS
 		/// <returns></returns>
 		public static int SpawnEnemy(Lifetime lifetime, EcsWorld world, UnitId unitId, Vector3 spawnPointPosition)
 		{
-			var enemyEntity = world.CreateLifetimedEntity(lifetime);
+			var enemyEntity = world.NewEntity(lifetime);
 			world.GetPool<EnemyTeam>().Add(enemyEntity);
 			world.GetPool<UnitId>().Add(enemyEntity) = unitId;
 			SetSpawnPosition(world, enemyEntity, spawnPointPosition);

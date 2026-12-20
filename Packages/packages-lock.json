@@ -14,7 +14,7 @@
       "dependencies": {
         "com.fps.utils": "0.0.2"
       },
-      "hash": "7055d999c4ba1e5531d4288424a3bba72ba654ee"
+      "hash": "5b9ded089ded3142fc132ec59219ae1d9b8b61d9"
     },
     "com.fps.pool": {
       "version": "https://github.com/fixeles/fluffy-pool.git",
@@ -23,7 +23,7 @@
       "dependencies": {
         "com.fps.utils": "0.0.2"
       },
-      "hash": "0789cbf365621c5e95ccaf870d46dd3390338305"
+      "hash": "5da4cb00c819323d9062183b16b95be5d88d5a44"
     },
     "com.fps.utils": {
       "version": "https://github.com/fixeles/fluffy-utils.git",
@@ -40,11 +40,11 @@
       "hash": "34432703a177c97631a4eb1d908f086037c67969"
     },
     "com.leopotam.ecslite": {
-      "version": "https://github.com/Leopotam/ecslite.git",
+      "version": "https://github.com/fixeles/fluffy-ecs.git#lifetimed-hierarchy",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "5053141d7d663c6b1855c8409ac93dfac807b239"
+      "hash": "2798d1f76c3488507c2d84efb8b3b74e9a9a24d8"
     },
     "com.leopotam.ecslite.unityeditor": {
       "version": "https://github.com/Leopotam/ecslite-unityeditor.git",

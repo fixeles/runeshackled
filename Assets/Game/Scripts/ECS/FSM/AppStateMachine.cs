@@ -50,7 +50,8 @@ namespace ECS.FSM
 		{
 			_states[_currentState].Exit();
 			_currentState = targetState;
-			_states[_currentState].Enter(_sequentialLifetimes.Next());
+			var stateLifetime = _sequentialLifetimes.Next();
+			_states[_currentState].Enter(stateLifetime);
 		}
 
 		private class HandlersBuilder

@@ -11,7 +11,6 @@ namespace ECS.Entry.Builder
 		public override void Build(IEcsSystems systems)
 		{
 			systems
-				.Add(CreateSystem<CloseWindowSystem>())
 				.Add(CreateSystem<HubUISystem>())
 				.Add(CreateSystem<BattleUISystem>())
 				.Add(CreateSystem<PostBattleUISystem>());

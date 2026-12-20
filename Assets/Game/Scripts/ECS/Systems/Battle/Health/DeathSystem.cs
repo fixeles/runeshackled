@@ -14,13 +14,11 @@ namespace ECS.Systems.Battle.Health
 		private readonly EcsFilter _deathFilter;
 		private readonly EcsFilter _hitableFilter;
 		private readonly EcsWorld _world;
-		private readonly IObjectPool _pool;
 
 		[Inject]
-		public DeathSystem(EcsWorld world, IObjectPool pool)
+		public DeathSystem(EcsWorld world)
 		{
 			_world = world;
-			_pool = pool;
 			_navigationFilter = _world.Filter<DeathRequest>().Inc<MonoReference<NavigationAgent>>().End();
 			_hitableFilter = _world.Filter<DeathRequest>().Inc<MonoReference<HitableMono>>().End();
 			_deathFilter = _world.Filter<DeathRequest>().End();
@@ -32,7 +30,7 @@ namespace ECS.Systems.Battle.Health
 			ClearHitable();
 			foreach (var entity in _deathFilter)
 			{
-				_world.DestroyLifetimedEntity(entity);
+				_world.DelEntity(entity);
 			}
 		}
 
@@ -46,12 +44,6 @@ namespace ECS.Systems.Battle.Health
 			}
 		}
 
-		private void StartClearTimer()
-		{
-			foreach (var entity in _deathFilter)
-				_world.CreateClearTimer(entity, ClearDelay);
-		}
-
 		private void ClearNavigation()
 		{
 			foreach (var entity in _navigationFilter)
@@ -59,12 +51,9 @@ namespace ECS.Systems.Battle.Health
 				var navigationAgentPool = _world.GetPool<MonoReference<NavigationAgent>>();
 				var navigationAgent = navigationAgentPool.Get(entity).Reference;
 				navigationAgent.Agent.isStopped = true;
-				_pool.Return(navigationAgent);
 				navigationAgentPool.Del(entity);
 
 				var navigationFollowerPool = _world.GetPool<MonoReference<NavigationFollower>>();
-				var navigationFollower = navigationFollowerPool.Get(entity).Reference;
-				_pool.Return(navigationFollower);
 				navigationFollowerPool.Del(entity);
 			}
 		}
