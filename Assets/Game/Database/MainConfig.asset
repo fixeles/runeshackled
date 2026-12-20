@@ -47,3 +47,4 @@ MonoBehaviour:
     m_RotationOrder: 4
   <CombatUnits>k__BackingField: {fileID: 11400000, guid: 70551d881a846f24bab3f50946ccdf2b, type: 2}
   <Skills>k__BackingField: {fileID: 11400000, guid: 78ee26767a588a0458943af75c8a7f55, type: 2}
+  <Weapons>k__BackingField: {fileID: 11400000, guid: 6035a800a222fd14f8e1ee57b9ca7f1a, type: 2}

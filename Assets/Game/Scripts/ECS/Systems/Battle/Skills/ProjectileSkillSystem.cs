@@ -43,8 +43,6 @@ namespace ECS.Systems.Battle.Skills
 				var aoePool = _world.GetPool<AoeSkillComponent>();
 				var ownerEntity = _world.GetPool<ChildComponent>().Get(skillEntity).OwnerEntity;
 				var skill = _world.GetPool<ProjectileSkillComponent>().Get(skillEntity);
-				if (string.IsNullOrEmpty(skill.PoolKey) || !aimPointPool.Has(ownerEntity))
-					continue;
 
 				var aimPoint = aimPointPool.Get(ownerEntity);
 				var targetPosition = aimPoint.Position;

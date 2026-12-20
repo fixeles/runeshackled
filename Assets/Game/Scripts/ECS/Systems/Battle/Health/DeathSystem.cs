@@ -9,7 +9,6 @@ namespace ECS.Systems.Battle.Health
 {
 	public class DeathSystem : IEcsRunSystem
 	{
-		private const float ClearDelay = 2f;
 		private readonly EcsFilter _navigationFilter;
 		private readonly EcsFilter _deathFilter;
 		private readonly EcsFilter _hitableFilter;
@@ -44,12 +43,6 @@ namespace ECS.Systems.Battle.Health
 				hitablePool.Get(entity).Reference.SetActive(false);
 				hitablePool.Del(entity);
 			}
-		}
-
-		private void StartClearTimer()
-		{
-			foreach (var entity in _deathFilter)
-				_world.CreateClearTimer(entity, ClearDelay);
 		}
 
 		private void ClearNavigation()

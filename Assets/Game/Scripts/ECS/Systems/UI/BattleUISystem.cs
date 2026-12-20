@@ -78,7 +78,6 @@ namespace ECS.Systems.UI
 			{
 				foreach (var (skillEntity, view) in createdViews)
 				{
-					skillViewPool.Del(skillEntity);
 					_objectPool.Return(view);
 				}
 			};
