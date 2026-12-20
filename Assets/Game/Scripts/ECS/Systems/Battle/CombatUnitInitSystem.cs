@@ -1,4 +1,5 @@
-﻿using Database;
+﻿using Common;
+using Database;
 using ECS.Components;
 using ECS.Extensions;
 using ECS.Mono;
@@ -16,13 +17,15 @@ namespace ECS.Systems.Battle
 		private readonly EcsWorld _world;
 		private readonly IObjectPool _objectPool;
 		private readonly CMS _cms;
+		private readonly RuntimeData _runtimeData;
 
 		[Inject]
-		public CombatUnitInitSystem(EcsWorld world, IObjectPool objectPool, CMS cms)
+		public CombatUnitInitSystem(EcsWorld world, IObjectPool objectPool, CMS cms, RuntimeData runtimeData)
 		{
 			_world = world;
 			_objectPool = objectPool;
 			_cms = cms;
+			_runtimeData = runtimeData;
 			_filter = _world.Filter<UnitId>().Inc<InitRequest>().End();
 		}
 
@@ -103,14 +106,18 @@ namespace ECS.Systems.Battle
 
 		private void AddSkills(int ownerEntity, CombatUnitConfig config)
 		{
-			ref var skills = ref _world.GetPool<SkillsOwner>().Add(ownerEntity);
-			skills.SkillsEntities = new int[config.Skills.Length];
+			var skillIds = _world.GetPool<PlayerCharacter>().Has(ownerEntity)
+				? new[] { _cms.GameConfig.Weapons.Get(_runtimeData.SelectedWeapon).SkillId }
+				: config.Skills;
 
-			for (var i = 0; i < config.Skills.Length; i++)
+			ref var skills = ref _world.GetPool<SkillsOwner>().Add(ownerEntity);
+			skills.SkillsEntities = new int[skillIds.Length];
+
+			for (var i = 0; i < skillIds.Length; i++)
 			{
 				var skillEntity = _world.CreateLifetimedEntity(ownerEntity);
 				skills.SkillsEntities[i] = skillEntity;
-				_world.GetPool<SkillId>().Add(skillEntity) = config.Skills[i];
+				_world.GetPool<SkillId>().Add(skillEntity) = skillIds[i];
 				_world.GetPool<InitRequest>().Add(skillEntity);
 				_world.GetPool<ChildComponent>().Add(skillEntity).OwnerEntity = ownerEntity;
 			}
