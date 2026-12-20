@@ -1,7 +1,7 @@
 ﻿using Enum;
 using UnityEngine;
 
-namespace Database.Weapons
+namespace Database
 {
 	[CreateAssetMenu(fileName = "WeaponConfig", menuName = "FPS/Weapon config", order = 0)]
 	public class WeaponConfig : ScriptableObject
