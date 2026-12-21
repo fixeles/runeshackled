@@ -7,12 +7,13 @@ namespace ECS.FSM
 {
 	public class AppStateMachine : IEcsRunSystem, IEcsInitSystem
 	{
-		private AppState _currentState;
-		private int _stateEntity;
 		private readonly EcsWorld _world;
 		private readonly Lifetime _appLifetime;
-		private EcsFilter _changeStateFilter;
 		private readonly Dictionary<AppState, StateHandlers> _states = new();
+
+		private AppState _currentState;
+		private int _stateEntity;
+		private EcsFilter _changeStateFilter;
 
 		public AppStateMachine(EcsWorld world, Lifetime appLifetime)
 		{
