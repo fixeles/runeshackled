@@ -2,6 +2,7 @@ using System;
 using Common;
 using ECS.FSM;
 using FPS;
+using Leopotam.EcsLite;
 using UnityEngine;
 using VContainer;
 
@@ -9,13 +10,13 @@ namespace Commands
 {
 	public class StartGameLoopCommand : SyncCommand
 	{
-		private readonly IAppStateMachine _appStateMachine;
+		private readonly EcsWorld _world;
 		private readonly GameProgress _gameProgress;
 
 		[Inject]
-		public StartGameLoopCommand(IAppStateMachine appStateMachine, GameProgress gameProgress)
+		public StartGameLoopCommand(EcsWorld world, GameProgress gameProgress)
 		{
-			_appStateMachine = appStateMachine;
+			_world = world;
 			_gameProgress = gameProgress;
 		}
 
@@ -23,7 +24,7 @@ namespace Commands
 		{
 			try
 			{
-				_appStateMachine.SetState(_gameProgress.IsTutorialComplete ? AppState.Hub : AppState.Tutorial);
+				StateMachineHelper.SetAppState(_world, _gameProgress.IsTutorialComplete ? AppState.Hub : AppState.Tutorial);
 				Status = CommandStatus.Success;
 			}
 			catch (Exception e)
