@@ -1,5 +1,6 @@
 using ECS.FSM;
 using FPS.UI;
+using Leopotam.EcsLite;
 using UI;
 using VContainer;
 
@@ -8,18 +9,18 @@ namespace ECS.Systems.UI
 	public class HubUISystem : BaseUIWindowSystem<UIHubWindow>
 	{
 		private readonly IObjectResolver _resolver;
-		private readonly IAppStateMachine _appStateMachine;
+		private readonly EcsWorld _world;
 
 		[Inject]
-		public HubUISystem(IObjectResolver resolver, IUIService uiService, IAppStateMachine appStateMachine) : base(uiService)
+		public HubUISystem(IObjectResolver resolver, IUIService uiService, EcsWorld world) : base(uiService)
 		{
 			_resolver = resolver;
-			_appStateMachine = appStateMachine;
+			_world = world;
 		}
 
 		protected override void OnShow(UIHubWindow window, int entity)
 		{
-			window.ButtonsProvider.Subscribe("Start", () => _appStateMachine.SetState(AppState.Battle));
+			window.ButtonsProvider.Subscribe("Start", () => StateMachineHelper.SetAppState(_world, AppState.Battle));
 
 			// CreateObserver(window.ArmyParent, categories.Army);
 			// CreateObserver(window.CurrencyParent, categories.Currency);
