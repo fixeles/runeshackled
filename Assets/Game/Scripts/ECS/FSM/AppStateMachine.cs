@@ -1,22 +1,21 @@
 using System.Collections.Generic;
+using ECS.Components;
 using JetBrains.Lifetimes;
 using Leopotam.EcsLite;
 
 namespace ECS.FSM
 {
-	public interface IAppStateMachine : IEcsSystem
-	{
-		void SetState(AppState targetState);
-	}
-
-	public class AppStateMachine : IEcsRunSystem, IEcsInitSystem, IAppStateMachine
+	public class AppStateMachine : IEcsRunSystem, IEcsInitSystem
 	{
 		private AppState _currentState;
+		private int _stateEntity;
+		private readonly EcsWorld _world;
 		private readonly Dictionary<AppState, StateHandlers> _states = new();
 		private readonly SequentialLifetimes _sequentialLifetimes;
 
-		public AppStateMachine(Lifetime appLifetime)
+		public AppStateMachine(EcsWorld world, Lifetime appLifetime)
 		{
+			_world = world;
 			_sequentialLifetimes = new SequentialLifetimes(appLifetime);
 		}
 
@@ -38,19 +37,36 @@ namespace ECS.FSM
 			}
 
 			_currentState = AppState.Init;
-			_states[_currentState].Enter(_sequentialLifetimes.Next());
+			EnterState();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
+			var requests = _world.Filter<ChangeStateRequest>().End();
+			foreach (var entity in requests)
+			{
+				var request = _world.GetPool<ChangeStateRequest>().Get(entity);
+				ChangeState(request.TargetState);
+				return;
+			}
+
 			_states[_currentState].Update();
 		}
 
-		public void SetState(AppState targetState)
+		private void ChangeState(AppState targetState)
 		{
 			_states[_currentState].Exit();
+			_world.DelEntity(_stateEntity);
+
 			_currentState = targetState;
+			EnterState();
+		}
+
+		private void EnterState()
+		{
 			var stateLifetime = _sequentialLifetimes.Next();
+			_stateEntity = _world.NewEntity(stateLifetime);
+			_world.GetPool<AppState>().Add(_stateEntity) = _currentState;
 			_states[_currentState].Enter(stateLifetime);
 		}
 
