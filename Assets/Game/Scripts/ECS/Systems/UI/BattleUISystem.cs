@@ -46,7 +46,7 @@ namespace ECS.Systems.UI
 
 			foreach (var playerEntity in _playerFilter)
 			{
-				var health = healthPool.Get(playerEntity);
+				ref var health = ref healthPool.Get(playerEntity);
 				health.HealthChangedEvent += window.UpdateHealthBar;
 				window.UpdateHealthBar(health.CurrentHealth, health.MaxHealth);
 
