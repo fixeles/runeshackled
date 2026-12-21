@@ -10,13 +10,14 @@ namespace ECS.FSM
 		private AppState _currentState;
 		private int _stateEntity;
 		private readonly EcsWorld _world;
+		private readonly Lifetime _appLifetime;
+		private EcsFilter _changeStateFilter;
 		private readonly Dictionary<AppState, StateHandlers> _states = new();
-		private readonly SequentialLifetimes _sequentialLifetimes;
 
 		public AppStateMachine(EcsWorld world, Lifetime appLifetime)
 		{
 			_world = world;
-			_sequentialLifetimes = new SequentialLifetimes(appLifetime);
+			_appLifetime = appLifetime;
 		}
 
 		public void Init(IEcsSystems systems)
@@ -36,14 +37,15 @@ namespace ECS.FSM
 				_states.TryAdd(kvp.Key, new(kvp.Value));
 			}
 
+			_changeStateFilter = _world.Filter<ChangeStateRequest>().End();
+
 			_currentState = AppState.Init;
 			EnterState();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
-			var requests = _world.Filter<ChangeStateRequest>().End();
-			foreach (var entity in requests)
+			foreach (var entity in _changeStateFilter)
 			{
 				var request = _world.GetPool<ChangeStateRequest>().Get(entity);
 				ChangeState(request.TargetState);
@@ -64,10 +66,9 @@ namespace ECS.FSM
 
 		private void EnterState()
 		{
-			var stateLifetime = _sequentialLifetimes.Next();
-			_stateEntity = _world.NewEntity(stateLifetime);
+			_stateEntity = _world.NewEntity(_appLifetime);
 			_world.GetPool<AppState>().Add(_stateEntity) = _currentState;
-			_states[_currentState].Enter(stateLifetime);
+			_states[_currentState].Enter(_world.GetEntityLifetime(_stateEntity));
 		}
 
 		private class HandlersBuilder
