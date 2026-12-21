@@ -88,10 +88,12 @@ namespace ECS.Systems.Battle.Skills
 			var landingOffset = Random.insideUnitCircle * LandingOffsetRadius;
 			var startPosition = ownerPosition + Vector3.up * SpawnHeight + new Vector3(spawnOffset.x, 0, spawnOffset.y);
 			targetPosition += new Vector3(landingOffset.x, 0, landingOffset.y);
-			var view = _objectPool.Get<ProjectileView>(skill.PoolKey, _world.GetEntityLifetime(ownerEntity));
+			
+			
+			var projectileEntity = _world.NewEntity(ownerEntity);
+			var view = _objectPool.Get<ProjectileView>(skill.PoolKey, _world.GetEntityLifetime(projectileEntity));
 			view.CachedTransform.position = startPosition;
 
-			var projectileEntity = _world.NewEntity(ownerEntity);
 			_world.GetPool<MonoReference<ProjectileView>>().Add(projectileEntity).Reference = view;
 			ref var projectile = ref _world.GetPool<ProjectileComponent>().Add(projectileEntity);
 			projectile.StartPosition = startPosition;
