@@ -30,7 +30,6 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<BattleEncounterInitSystem>())
 				.Add(CreateSystem<CameraSystem>())
 
-				.Add(CreateSystem<TargetResetSystem>()) //before aggro
 				.Add(CreateSystem<EnemyAggroSystem>())
 				.Add(CreateSystem<TargetFollowSystem>())
 				.Add(CreateSystem<TargetDistanceUpdateSystem>())
