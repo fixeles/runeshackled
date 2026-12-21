@@ -9,13 +9,11 @@ namespace ECS.Systems.Battle.Health
 	{
 		private readonly EcsFilter _filter;
 		private readonly EcsWorld _world;
-		private readonly IAppStateMachine _stateMachine;
 
 		[Inject]
-		public PlayerDeathSystem(EcsWorld world, IAppStateMachine stateMachine)
+		public PlayerDeathSystem(EcsWorld world)
 		{
 			_world = world;
-			_stateMachine = stateMachine;
 			_filter = _world.Filter<DeathRequest>().Inc<PlayerCharacter>().End();
 		}
 
@@ -24,10 +22,9 @@ namespace ECS.Systems.Battle.Health
 			foreach (var entity in _filter)
 			{
 				_world.GetPool<PlayerCharacter>().Del(entity);
-				_stateMachine.SetState(AppState.PostBattle);
+				StateMachineHelper.SetAppState(_world, AppState.PostBattle);
 				return;
 			}
 		}
 	}
 }
-

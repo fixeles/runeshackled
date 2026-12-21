@@ -58,29 +58,18 @@ namespace ECS.Systems.UI
 		{
 			var skills = _ecsWorld.GetPool<SkillsOwner>().Get(playerEntity).SkillsEntities;
 			var skillViewPool = _ecsWorld.GetPool<MonoReference<UISkillView>>();
-			var createdViews = new List<(int SkillEntity, UISkillView View)>(skills.Length);
 
 			foreach (var skillEntity in skills)
 			{
 				var skillId = _ecsWorld.GetPool<SkillId>().Get(skillEntity);
 				var config = _cms.GameConfig.Skills.Get(skillId);
-				var view = _objectPool.Get<UISkillView>();
+				var view = _objectPool.Get<UISkillView>(_ecsWorld.GetEntityLifetime(skillEntity));
 				view.Icon = config.Icon;
 				view.FillAmount = 0;
 
 				skillViewPool.Add(skillEntity).Reference = view;
 				window.AddSkill(view);
-				createdViews.Add((skillEntity, view));
 			}
-
-			ref var windowComponent = ref _ecsWorld.GetPool<WindowComponent>().Get(windowEntity);
-			windowComponent.WindowCloseCallback += () =>
-			{
-				foreach (var (skillEntity, view) in createdViews)
-				{
-					_objectPool.Return(view);
-				}
-			};
 		}
 
 		public override void Run(IEcsSystems systems)

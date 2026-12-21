@@ -5,7 +5,7 @@ using Lifetime = JetBrains.Lifetimes.Lifetime;
 
 namespace ECS.FSM
 {
-	public class BattleState : IEcsSystem, IStateEnter, IStateExit
+	public class BattleState : IEcsSystem, IStateEnter
 	{
 		private readonly EcsWorld _world;
 
@@ -19,12 +19,7 @@ namespace ECS.FSM
 
 		public void Enter(Lifetime lifetime)
 		{
-			UIHelper.ShowWindow<UIBattleWindow>(_world);
-		}
-
-		public void Exit()
-		{
-			UIHelper.HideWindow<UIBattleWindow>(_world);
+			UIHelper.ShowWindow<UIBattleWindow>(lifetime, _world);
 		}
 	}
 }

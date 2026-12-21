@@ -16,6 +16,6 @@ MonoBehaviour:
   <Modules>k__BackingField: []
   <Damage>k__BackingField: 50
   <Range>k__BackingField: 3
-  <Cooldown>k__BackingField: 0
+  <Cooldown>k__BackingField: 0.5
   <CastTime>k__BackingField: 0.5
   <CanMoveWhileCast>k__BackingField: 0

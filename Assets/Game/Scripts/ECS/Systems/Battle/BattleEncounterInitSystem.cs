@@ -39,7 +39,7 @@ namespace ECS.Systems.Battle
 					if (camp.SpawnPoints.Length == 0)
 						continue;
 
-					var encounterEntity = _world.CreateLifetimedEntity(lifetime);
+					var encounterEntity = _world.NewEntity(lifetime);
 					_world.GetPool<MonoReference<BattleEncounterMono>>().Add(encounterEntity).Reference = camp;
 					_world.GetPool<MonoReference<InteractableView>>().Add(encounterEntity).Reference = camp.GetComponent<InteractableView>();
 					_world.GetPool<PositionComponent>().Add(encounterEntity).Value = camp.transform.position; //убрать

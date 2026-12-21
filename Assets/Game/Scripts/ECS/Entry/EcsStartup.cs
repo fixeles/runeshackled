@@ -34,10 +34,10 @@ namespace ECS
 				builder.RegisterInstance(inputs);
 				builder.Register<RuntimeData>(Lifetime.Singleton);
 				builder.Register<GameProgress>(Lifetime.Singleton);
-				builder.RegisterInstance<EcsWorld>(new());
 
-				var stateMachine = new AppStateMachine(_appDefinition.Lifetime);
-				builder.RegisterInstance(stateMachine).As<IAppStateMachine>();
+				var world = new EcsWorld();
+				builder.RegisterInstance(world);
+				builder.RegisterInstance(new AppStateMachine(world, _appDefinition.Lifetime));
 				builder.RegisterBuildCallback(InitSystems);
 			});
 		}

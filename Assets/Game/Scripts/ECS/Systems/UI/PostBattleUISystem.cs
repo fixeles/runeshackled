@@ -8,17 +8,17 @@ namespace ECS.Systems.UI
 {
 	public class PostBattleUISystem : BaseUIWindowSystem<UIPostBattleWindow>
 	{
-		private readonly IAppStateMachine _stateMachine;
+		private readonly EcsWorld _world;
 
 		[Inject]
-		public PostBattleUISystem(IUIService uiService, IAppStateMachine stateMachine) : base(uiService)
+		public PostBattleUISystem(IUIService uiService, EcsWorld world) : base(uiService)
 		{
-			_stateMachine = stateMachine;
+			_world = world;
 		}
 
 		protected override void OnShow(UIPostBattleWindow window, int entity)
 		{
-			window.ButtonsProvider.Subscribe("Hub", () => _stateMachine.SetState(AppState.Hub));
+			window.ButtonsProvider.Subscribe("Hub", () => StateMachineHelper.SetAppState(_world, AppState.Hub));
 		}
 	}
 }

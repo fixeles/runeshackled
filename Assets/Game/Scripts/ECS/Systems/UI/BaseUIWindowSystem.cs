@@ -31,7 +31,7 @@ namespace ECS.Systems.UI
 
 		private async UniTaskVoid ShowWindow(IEcsSystems systems, int entity)
 		{
-			var window = await _uiService.Show<T>();
+			var window = await _uiService.Show<T>(systems.GetWorld().GetEntityLifetime(entity));
 
 			systems.GetWorld().GetPool<MonoReference<T>>().Add(entity).Reference = window;
 			OnShow(window, entity);

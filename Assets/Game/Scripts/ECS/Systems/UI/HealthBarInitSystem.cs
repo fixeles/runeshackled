@@ -1,5 +1,4 @@
 using ECS.Components;
-using ECS.Extensions;
 using FPS.Pool;
 using FPS.UI;
 using Leopotam.EcsLite;
@@ -33,10 +32,9 @@ namespace ECS.Systems.UI
 		{
 			foreach (var entity in _unitInitFilter)
 			{
-				UISlicedProgressBar bar = null;
+				UISlicedProgressBar bar;
 
 				_world.GetPool<HealthComponent>().Get(entity).HealthChangedEvent += HealthChangedHandler;
-				_world.OnLifetimeTerminated(entity, () => _objectPool.Return(bar));
 				continue;
 
 				void HealthChangedHandler(float currentHealth, float maxHealth)
@@ -50,7 +48,7 @@ namespace ECS.Systems.UI
 
 					if (!carrierPool.Has(entity))
 					{
-						bar = _objectPool.Get<UISlicedProgressBar>(PoolKey);
+						bar = _objectPool.Get<UISlicedProgressBar>(PoolKey, _world.GetEntityLifetime(entity));
 						bar.gameObject.SetActive(false);
 						ref var hpBar = ref carrierPool.Add(entity);
 						hpBar.Reference = bar;
