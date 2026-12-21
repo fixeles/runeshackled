@@ -55,9 +55,9 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<HitSystem>())
 				.Add(CreateSystem<DamageSystem>())
 				.Add(CreateSystem<InteractionSystem>())
+				.Add(CreateSystem<PlayerDeathSystem>())
 				.Add(CreateSystem<DeathSystem>())
-				.Add(CreateSystem<LevelTargetTrackerSystem>())
-				.Add(CreateSystem<PlayerDeathSystem>());
+				.Add(CreateSystem<LevelTargetTrackerSystem>());
 		}
 	}
 }

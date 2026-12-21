@@ -35,19 +35,9 @@ namespace ECS.Systems.Battle
 
 					if (isInAggroRadius)
 					{
-						var hasTargetPool = _world.GetPool<HasTargetComponent>();
-						var ownerLifetime = _world.GetEntityLifetime(enemyEntity);
-						var targetLifetime = _world.GetEntityLifetime(playerEntity);
-						targetLifetime.AddAction(() =>
-						{
-							if (ownerLifetime.IsAlive)
-								hasTargetPool.Del(enemyEntity);
-						});
-
-						ref var hasTargetComponent = ref hasTargetPool.Add(enemyEntity);
+						ref var hasTargetComponent = ref _world.GetPool<HasTargetComponent>().Add(enemyEntity);
 						hasTargetComponent.TargetEntity = playerEntity;
 						hasTargetComponent.SqrDistanceToTarget = sqrDistance;
-						break;
 					}
 				}
 			}
