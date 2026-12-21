@@ -19,7 +19,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<PostBattleState>())
 				.Add(CreateSystem<MapCleanupSystem>())
 				.Add(CreateSystem<HubBuilder>())
-				.Add(CreateSystem<IAppStateMachine>());
+				.Add(CreateSystem<AppStateMachine>());
 		}
 	}
 }
