@@ -1,6 +1,5 @@
 ﻿using Database;
 using ECS.Components;
-using ECS.Extensions;
 using ECS.FSM;
 using Enum;
 using Leopotam.EcsLite;
@@ -32,7 +31,7 @@ namespace ECS.Systems.Battle
 
 		public void Enter(Lifetime lifetime)
 		{
-			var spawnerEntity = _world.CreateLifetimedEntity(lifetime);
+			var spawnerEntity = _world.NewEntity(lifetime);
 			_world.GetPool<SpawnerComponent>().Add(spawnerEntity);
 			_world.GetPool<CooldownComponent>().Add(spawnerEntity).TimeLeft = FirstSpawnDelay;
 		}
@@ -44,10 +43,9 @@ namespace ECS.Systems.Battle
 				var difficulty = _world.GetPool<DifficultyComponent>().Get(difficultyEntity).Value.Value;
 				foreach (var spawnerEntity in _spawnerFilter)
 				{
-					var spawnerLifetime = _world.GetPool<LifetimeComponent>().Get(spawnerEntity).Lifetime;
 					var config = _cms.GameConfig.CombatUnits.Get(UnitId.base_enemy);
 					var spawnPosition = GetEnemySpawnPosition(config, Vector3.zero);
-					SpawnHelper.SpawnEnemy(spawnerLifetime, _world, UnitId.base_enemy, spawnPosition);
+					SpawnHelper.SpawnEnemy(_world.GetEntityLifetime(spawnerEntity), _world, UnitId.base_enemy, spawnPosition);
 					_world.GetPool<CooldownComponent>().Add(spawnerEntity).TimeLeft = _cms.GameConfig.GetEnemySpawnFrequency(difficulty);
 				}
 			}

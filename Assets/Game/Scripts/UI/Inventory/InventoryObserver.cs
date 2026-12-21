@@ -29,7 +29,6 @@ namespace UI
 		{
 			Bind(lifetime, category);
 			_categorizedInventory.Advise(lifetime, OnInventoryUpdate);
-			lifetime.OnTermination(Clear);
 			return;
 
 			void OnInventoryUpdate(MapEvent<string, int> mapEvent)
@@ -37,7 +36,7 @@ namespace UI
 				switch (mapEvent.Kind)
 				{
 					case AddUpdateRemove.Add:
-						var cell = _objectPool.Get<UIInventoryCellView>();
+						var cell = _objectPool.Get<UIInventoryCellView>(lifetime);
 						cell.Icon = _cms.Sprites[mapEvent.Key];
 						cell.Count = mapEvent.NewValue.ToString();
 						cell.transform.SetParent(parent, false);
@@ -49,19 +48,10 @@ namespace UI
 						break;
 
 					case AddUpdateRemove.Remove:
-						_objectPool.Return(_inventoryCells[mapEvent.Key]);
 						_inventoryCells.Remove(mapEvent.Key);
 						break;
 				}
 			}
-		}
-
-		private void Clear()
-		{
-			foreach (var cell in _inventoryCells.Values)
-				_objectPool.Return(cell);
-			
-			_inventoryCells.Clear();
 		}
 
 

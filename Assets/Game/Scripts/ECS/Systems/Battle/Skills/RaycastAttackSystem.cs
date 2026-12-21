@@ -1,5 +1,6 @@
 ﻿using Database;
 using ECS.Components;
+using ECS.FSM;
 using ECS.Mono;
 using Enum;
 using Leopotam.EcsLite;
@@ -46,15 +47,16 @@ namespace ECS.Systems.Battle.Skills
 
 				if (!hit.collider.TryGetComponent<HitableMono>(out var hitableMono))
 					continue;
-
-				var hitRequestEntity = _world.NewEntity();
+				
+				var appStateLifetime = StateMachineHelper.GetAppStateLifetime(_world);
+				var hitRequestEntity = _world.NewEntity(appStateLifetime);
 				ref var hitRequest = ref _world.GetPool<HitRequest>().Add(hitRequestEntity);
 				hitRequest.SourceEntity = ownerEntity;
 				hitRequest.TargetEntity = hitableMono.Entity;
 				hitRequest.HitPoint = hit.point;
 				hitRequest.HitNormal = hit.normal;
 
-				var requestEntity = _world.NewEntity();
+				var requestEntity = _world.NewEntity(hitableMono.Entity);
 				ref var request = ref _world.GetPool<DamageRequest>().Add(requestEntity);
 				request.SourceEntity = ownerEntity;
 				request.TargetEntity = hitableMono.Entity;

@@ -14,8 +14,6 @@ namespace ECS.Components
 
 	public struct WindowComponent
 	{
-		public Type WindowType;
-		public Action WindowCloseCallback;
 	}
 
 	public struct TimerComponent
@@ -105,18 +103,9 @@ namespace ECS.Components
 		public int[] SkillsEntities;
 	}
 
-	public struct ChildComponent
+	public struct ChildComponent //todo: replace into ecs core
 	{
 		public int OwnerEntity;
-	}
-
-	public struct LifetimeComponent
-	{
-		public Lifetime Lifetime => _definition.Lifetime;
-		private LifetimeDefinition _definition;
-
-		public void Terminate() => _definition.Terminate();
-		public void CreateNested(Lifetime parentLifetime) => _definition = parentLifetime.CreateNested();
 	}
 
 	public struct LookDirection

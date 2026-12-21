@@ -1,6 +1,7 @@
 using ECS.Components;
 using ECS.Mono;
 using FPS.Pool;
+using JetBrains.Lifetimes;
 using Leopotam.EcsLite;
 using VContainer;
 
@@ -28,12 +29,13 @@ namespace ECS.Systems.Battle.Health
 				if (!_world.GetPool<MonoReference<HitableMono>>().Has(hit.TargetEntity))
 					continue;
 
-				var fxMono = _objectPool.Get<HitEffect>("fx_blood");
+				var definition = new LifetimeDefinition();
+				var fxMono = _objectPool.Get<HitEffect>("fx_blood", definition.Lifetime);
 				fxMono.Play(hit.HitPoint, hit.HitNormal);
-				var fxEntity = _world.NewEntity();
+				var fxEntity = _world.NewEntity(definition.Lifetime);
 				ref var timer = ref _world.GetPool<TimerComponent>().Add(fxEntity);
 				timer.TimeLeft = fxMono.Duration;
-				timer.Callback = () => _objectPool.Return(fxMono);
+				timer.Callback = () => definition.Terminate();
 			}
 		}
 	}

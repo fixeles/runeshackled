@@ -1,23 +1,24 @@
 using System.Collections.Generic;
+using ECS.Components;
 using JetBrains.Lifetimes;
 using Leopotam.EcsLite;
 
 namespace ECS.FSM
 {
-	public interface IAppStateMachine : IEcsSystem
+	public class AppStateMachine : IEcsRunSystem, IEcsInitSystem
 	{
-		void SetState(AppState targetState);
-	}
-
-	public class AppStateMachine : IEcsRunSystem, IEcsInitSystem, IAppStateMachine
-	{
-		private AppState _currentState;
+		private readonly EcsWorld _world;
+		private readonly Lifetime _appLifetime;
 		private readonly Dictionary<AppState, StateHandlers> _states = new();
-		private readonly SequentialLifetimes _sequentialLifetimes;
 
-		public AppStateMachine(Lifetime appLifetime)
+		private AppState _currentState;
+		private int _stateEntity;
+		private EcsFilter _changeStateFilter;
+
+		public AppStateMachine(EcsWorld world, Lifetime appLifetime)
 		{
-			_sequentialLifetimes = new SequentialLifetimes(appLifetime);
+			_world = world;
+			_appLifetime = appLifetime;
 		}
 
 		public void Init(IEcsSystems systems)
@@ -37,20 +38,38 @@ namespace ECS.FSM
 				_states.TryAdd(kvp.Key, new(kvp.Value));
 			}
 
+			_changeStateFilter = _world.Filter<ChangeStateRequest>().End();
+
 			_currentState = AppState.Init;
-			_states[_currentState].Enter(_sequentialLifetimes.Next());
+			EnterState();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
+			foreach (var entity in _changeStateFilter)
+			{
+				var request = _world.GetPool<ChangeStateRequest>().Get(entity);
+				ChangeState(request.TargetState);
+				return;
+			}
+
 			_states[_currentState].Update();
 		}
 
-		public void SetState(AppState targetState)
+		private void ChangeState(AppState targetState)
 		{
 			_states[_currentState].Exit();
+			_world.DelEntity(_stateEntity);
+
 			_currentState = targetState;
-			_states[_currentState].Enter(_sequentialLifetimes.Next());
+			EnterState();
+		}
+
+		private void EnterState()
+		{
+			_stateEntity = _world.NewEntity(_appLifetime);
+			_world.GetPool<AppState>().Add(_stateEntity) = _currentState;
+			_states[_currentState].Enter(_world.GetEntityLifetime(_stateEntity));
 		}
 
 		private class HandlersBuilder

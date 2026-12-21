@@ -25,11 +25,13 @@ namespace ECS.Systems.Battle
 
 		public void Enter(Lifetime lifetime)
 		{
-			var mapEntity = _world.CreateLifetimedEntity(lifetime);
+			var mapEntity = _world.NewEntity(lifetime);
 			var monoPool = _world.GetPool<MonoReference<LevelView>>();
 			ref var component = ref monoPool.Add(mapEntity);
 			var mapInstance = Object.Instantiate(_cms.LevelViews[0]);
 			component.Reference = mapInstance;
+
+			lifetime.OnTermination(() => Object.Destroy(mapInstance.gameObject));
 		}
 	}
 }

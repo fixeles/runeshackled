@@ -25,7 +25,7 @@ namespace ECS.FSM
 
 		public void Enter(Lifetime lifetime)
 		{
-			var hubEntity = _world.CreateLifetimedEntity(lifetime);
+			var hubEntity = _world.NewEntity(lifetime);
 			var hubView = Object.Instantiate(_cms.Prefabs.HubView);
 			_world.GetPool<MonoReference<HubView>>().Add(hubEntity).Reference = hubView;
 

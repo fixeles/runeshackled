@@ -7,6 +7,7 @@ using FPS.Pool;
 using Leopotam.EcsLite;
 using UnityEngine;
 using VContainer;
+using Lifetime = JetBrains.Lifetimes.Lifetime;
 
 namespace ECS.Systems.Battle
 {
@@ -33,7 +34,7 @@ namespace ECS.Systems.Battle
 				var id = _world.GetPool<UnitId>().Get(entity);
 				var config = _cms.GameConfig.CombatUnits.Get(id);
 
-				var follower = _objectPool.Get<NavigationFollower>(id.ToString());
+				var follower = _objectPool.Get<NavigationFollower>(id.ToString(), _world.GetEntityLifetime(entity));
 				_world.GetPool<MonoReference<NavigationFollower>>().Add(entity).Reference = follower;
 				var position = _world.GetPool<PositionComponent>().Get(entity).Value;
 				follower.CachedTransform.position = position;
@@ -53,7 +54,7 @@ namespace ECS.Systems.Battle
 			if (config.AgentMoveSpeed <= 0)
 				return;
 
-			var agentComponent = _objectPool.Get<NavigationAgent>();
+			var agentComponent = _objectPool.Get<NavigationAgent>(_world.GetEntityLifetime(entity));
 			_world.GetPool<MonoReference<NavigationAgent>>().Add(entity).Reference = agentComponent;
 			agentComponent.CachedTransform.position = position;
 			agentComponent.Agent.Warp(position);
@@ -108,7 +109,7 @@ namespace ECS.Systems.Battle
 
 			for (var i = 0; i < config.Skills.Length; i++)
 			{
-				var skillEntity = _world.CreateLifetimedEntity(ownerEntity);
+				var skillEntity = _world.NewEntity(ownerEntity);
 				skills.SkillsEntities[i] = skillEntity;
 				_world.GetPool<SkillId>().Add(skillEntity) = config.Skills[i];
 				_world.GetPool<InitRequest>().Add(skillEntity);

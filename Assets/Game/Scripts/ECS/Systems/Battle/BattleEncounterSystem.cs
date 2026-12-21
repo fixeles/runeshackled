@@ -45,7 +45,7 @@ namespace ECS.Systems.Battle
 					levelTargetPool.Del(encounterEntity);
 
 				var encounter = _world.GetPool<MonoReference<BattleEncounterMono>>().Get(encounterEntity).Reference;
-				var lifetime = _world.GetPool<LifetimeComponent>().Get(encounterEntity).Lifetime;
+				var lifetime = _world.GetEntityLifetime(encounterEntity);
 				foreach (var spawnPosition in encounter.SpawnPoints)
 				{
 					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition.position);

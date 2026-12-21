@@ -64,7 +64,7 @@ namespace ECS.Systems.UI
 			{
 				var skillId = _ecsWorld.GetPool<SkillId>().Get(skillEntity);
 				var config = _cms.GameConfig.Skills.Get(skillId);
-				var view = _objectPool.Get<UISkillView>();
+				var view = _objectPool.Get<UISkillView>(_ecsWorld.GetEntityLifetime(skillEntity));
 				view.Icon = config.Icon;
 				view.FillAmount = 0;
 
@@ -72,16 +72,6 @@ namespace ECS.Systems.UI
 				window.AddSkill(view);
 				createdViews.Add((skillEntity, view));
 			}
-
-			ref var windowComponent = ref _ecsWorld.GetPool<WindowComponent>().Get(windowEntity);
-			windowComponent.WindowCloseCallback += () =>
-			{
-				foreach (var (skillEntity, view) in createdViews)
-				{
-					skillViewPool.Del(skillEntity);
-					_objectPool.Return(view);
-				}
-			};
 		}
 
 		public override void Run(IEcsSystems systems)
