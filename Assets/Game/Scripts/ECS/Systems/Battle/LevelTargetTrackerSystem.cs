@@ -8,16 +8,16 @@ namespace ECS.Systems.Battle
 {
 	public class LevelTargetTrackerSystem : IStateUpdate, IEcsSystem
 	{
+		private readonly EcsWorld _world;
 		private readonly EcsFilter _targetFilter;
-		private readonly IAppStateMachine _stateMachine;
 
 		public AppState TargetState => AppState.Battle;
 
 		[Inject]
-		public LevelTargetTrackerSystem(EcsWorld world, IAppStateMachine stateMachine)
+		public LevelTargetTrackerSystem(EcsWorld world)
 		{
+			_world = world;
 			_targetFilter = world.Filter<LevelTarget>().End();
-			_stateMachine = stateMachine;
 		}
 
 		public void Update()
@@ -26,7 +26,7 @@ namespace ECS.Systems.Battle
 				return;
 
 			Debug.LogWarning("Win");
-			_stateMachine.SetState(AppState.PostBattle);
+			StateMachineHelper.SetAppState(_world, AppState.PostBattle);
 		}
 	}
 }
