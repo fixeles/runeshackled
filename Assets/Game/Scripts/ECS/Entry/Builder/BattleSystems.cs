@@ -41,11 +41,12 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<InputUseSkillSystem>())
 				.Add(CreateSystem<AiSkillUseSystem>())
 				.Add(CreateSystem<UsePreparationSystem>())
+				
 				.Add(CreateSystem<RaycastAttackSystem>())
-				.Add(CreateSystem<ProjectileLaunchSystem>())
-				.Add(CreateSystem<ArcProjectileTrajectorySystem>())
 				.Add(CreateSystem<ProjectileImpactSystem>())
 				.Add(CreateSystem<OnHitTriggerSystem>())
+				.Add(CreateSystem<ProjectileLaunchSystem>())
+				.Add(CreateSystem<ArcProjectileTrajectorySystem>())
 
 				.Add(CreateSystem<ImmobilizationSystem>())
 				.Add(CreateSystem<MoveSystem>())
