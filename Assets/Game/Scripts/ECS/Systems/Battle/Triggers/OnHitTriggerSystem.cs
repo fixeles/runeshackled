@@ -9,18 +9,21 @@ namespace ECS.Systems.Battle.Triggers
 	{
 		private readonly EcsWorld _world;
 		private readonly EcsFilter _hitFilter;
+		private readonly EcsFilter _triggerSkillFilter;
 
 		[Inject]
 		public OnHitTriggerSystem(EcsWorld world)
 		{
 			_world = world;
 			_hitFilter = _world.Filter<HitRequest>().End();
+			_triggerSkillFilter = _world.Filter<TriggerId>().Exc<UseRequest>().End();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
 			var playerPool = _world.GetPool<PlayerCharacter>();
 			var skillsOwnerPool = _world.GetPool<SkillsOwner>();
+			var childPool = _world.GetPool<ChildComponent>();
 			var triggerPool = _world.GetPool<TriggerId>();
 			var useRequestPool = _world.GetPool<UseRequest>();
 
@@ -36,9 +39,10 @@ namespace ECS.Systems.Battle.Triggers
 				if (sourceSkillEntity != skillEntities[0])
 					continue;
 
-				foreach (var skillEntity in skillEntities)
+				foreach (var skillEntity in _triggerSkillFilter)
 				{
-					if (!triggerPool.Has(skillEntity) || triggerPool.Get(skillEntity) != TriggerId.OnHit)
+					if (triggerPool.Get(skillEntity) != TriggerId.OnHit
+						|| childPool.Get(skillEntity).OwnerEntity != ownerEntity)
 						continue;
 
 					useRequestPool.Add(skillEntity);
