@@ -100,8 +100,7 @@ namespace ECS.Systems.Battle.Skills
 			projectile.HorizontalDistance = Vector2.Distance(
 				new Vector2(startPosition.x, startPosition.z), new Vector2(targetPosition.x, targetPosition.z));
 			projectile.Damage = damage;
-			projectile.SourceEntity = ownerEntity;
-			projectile.SourceSkillEntity = skillEntity;
+			projectile.SourceEntity = skillEntity;
 			projectile.TargetEntity = targetEntity;
 			projectile.LayerMask = layerMask;
 

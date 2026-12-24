@@ -29,11 +29,13 @@ namespace ECS.Systems.Battle.Triggers
 			foreach (var hitEntity in _hitFilter)
 			{
 				var hit = _world.GetPool<HitRequest>().Get(hitEntity);
-				if (!playerPool.Has(hit.SourceEntity))
+				var sourceSkillEntity = hit.SourceEntity;
+				var ownerEntity = _world.GetPool<ChildComponent>().Get(sourceSkillEntity).OwnerEntity;
+				if (!playerPool.Has(ownerEntity))
 					continue;
 
-				var skillEntities = skillsOwnerPool.Get(hit.SourceEntity).SkillsEntities;
-				if (hit.SourceSkillEntity != skillEntities[0])
+				var skillEntities = skillsOwnerPool.Get(ownerEntity).SkillsEntities;
+				if (sourceSkillEntity != skillEntities[0])
 					continue;
 
 				foreach (var skillEntity in skillEntities)

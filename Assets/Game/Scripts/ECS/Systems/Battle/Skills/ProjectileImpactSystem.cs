@@ -79,14 +79,13 @@ namespace ECS.Systems.Battle.Skills
 			var hitEntity = _world.NewEntity(appStateLifetime);
 			ref var hitRequest = ref _world.GetPool<HitRequest>().Add(hitEntity);
 			hitRequest.SourceEntity = projectile.SourceEntity;
-			hitRequest.SourceSkillEntity = projectile.SourceSkillEntity;
 			hitRequest.TargetEntity = targetEntity;
 			hitRequest.HitPoint = hitPoint;
 			hitRequest.HitNormal = hitNormal;
 
 			var damageEntity = _world.NewEntity(targetEntity);
 			ref var damageRequest = ref _world.GetPool<DamageRequest>().Add(damageEntity);
-			damageRequest.SourceEntity = projectile.SourceEntity;
+			damageRequest.SourceEntity = _world.GetPool<ChildComponent>().Get(projectile.SourceEntity).OwnerEntity;
 			damageRequest.TargetEntity = targetEntity;
 			damageRequest.DamageValue = projectile.Damage * damageMultiplier;
 		}
