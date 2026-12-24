@@ -22,9 +22,7 @@ namespace ECS.Systems.Battle.Triggers
 			var playerPool = _world.GetPool<PlayerCharacter>();
 			var skillsOwnerPool = _world.GetPool<SkillsOwner>();
 			var triggerPool = _world.GetPool<TriggerId>();
-			var cooldownPool = _world.GetPool<CooldownComponent>();
-			var preparationPool = _world.GetPool<PreparationComponent>();
-			var preparationRequestPool = _world.GetPool<PreparationRequest>();
+			var useRequestPool = _world.GetPool<UseRequest>();
 
 			foreach (var hitEntity in _hitFilter)
 			{
@@ -43,11 +41,7 @@ namespace ECS.Systems.Battle.Triggers
 					if (!triggerPool.Has(skillEntity) || triggerPool.Get(skillEntity) != TriggerId.OnHit)
 						continue;
 
-					if (cooldownPool.Has(skillEntity) || preparationPool.Has(skillEntity)
-						|| preparationRequestPool.Has(skillEntity))
-						continue;
-
-					preparationRequestPool.Add(skillEntity);
+					useRequestPool.Add(skillEntity);
 				}
 			}
 		}
