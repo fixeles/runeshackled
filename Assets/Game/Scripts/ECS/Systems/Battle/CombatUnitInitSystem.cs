@@ -1,4 +1,5 @@
-﻿using Common;
+﻿using System.Collections.Generic;
+using Common;
 using Database;
 using ECS.Components;
 using ECS.Extensions;
@@ -108,30 +109,32 @@ namespace ECS.Systems.Battle
 		private void AddSkills(int ownerEntity, CombatUnitConfig config)
 		{
 			var isPlayer = _world.GetPool<PlayerCharacter>().Has(ownerEntity);
-			var skillIds = config.Skills;
-			var hasOnHitTrigger = false;
+			var skillIds = new List<SkillId>();
+			var triggerIds = new List<TriggerId>();
 
 			if (isPlayer)
 			{
 				var weaponConfig = _cms.GameConfig.Weapons.Get(_runtimeData.SelectedWeapon);
+				skillIds.Add(weaponConfig.SkillId);
+
 				foreach (var triggerId in weaponConfig.Triggers)
 				{
 					if (triggerId != TriggerId.OnHit)
 						continue;
 
-					hasOnHitTrigger = true;
-					break;
+					skillIds.Add(SkillId.bomb_throw);
+					triggerIds.Add(triggerId);
 				}
-
-				skillIds = hasOnHitTrigger
-					? new[] { weaponConfig.SkillId, SkillId.bomb_throw }
-					: new[] { weaponConfig.SkillId };
+			}
+			else
+			{
+				skillIds.AddRange(config.Skills);
 			}
 
 			ref var skills = ref _world.GetPool<SkillsOwner>().Add(ownerEntity);
-			skills.SkillsEntities = new int[skillIds.Length];
+			skills.SkillsEntities = new int[skillIds.Count];
 
-			for (var i = 0; i < skillIds.Length; i++)
+			for (var i = 0; i < skillIds.Count; i++)
 			{
 				var skillEntity = _world.NewEntity(ownerEntity);
 				skills.SkillsEntities[i] = skillEntity;
@@ -139,8 +142,8 @@ namespace ECS.Systems.Battle
 				_world.GetPool<InitRequest>().Add(skillEntity);
 				_world.GetPool<ChildComponent>().Add(skillEntity).OwnerEntity = ownerEntity;
 
-				if (isPlayer && hasOnHitTrigger && i == 1)
-					_world.GetPool<TriggerId>().Add(skillEntity) = TriggerId.OnHit;
+				if (isPlayer && i > 0)
+					_world.GetPool<TriggerId>().Add(skillEntity) = triggerIds[i - 1];
 			}
 		}
 	}
