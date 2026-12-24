@@ -1,7 +1,53 @@
-﻿namespace ECS.Systems.Battle.Triggers
+﻿using ECS.Components;
+using Enum;
+using Leopotam.EcsLite;
+using VContainer;
+
+namespace ECS.Systems.Battle.Triggers
 {
-	public class OnHitTriggerSystem
+	public class OnHitTriggerSystem : IEcsRunSystem
 	{
-		//agent: система обработки хитов скила оружия. при попадании с оружия юзается соединенный скилл, если у триггера нет кд.
+		private readonly EcsWorld _world;
+		private readonly EcsFilter _hitFilter;
+
+		[Inject]
+		public OnHitTriggerSystem(EcsWorld world)
+		{
+			_world = world;
+			_hitFilter = _world.Filter<HitRequest>().End();
+		}
+
+		public void Run(IEcsSystems systems)
+		{
+			var playerPool = _world.GetPool<PlayerCharacter>();
+			var skillsOwnerPool = _world.GetPool<SkillsOwner>();
+			var triggerPool = _world.GetPool<TriggerId>();
+			var cooldownPool = _world.GetPool<CooldownComponent>();
+			var preparationPool = _world.GetPool<PreparationComponent>();
+			var preparationRequestPool = _world.GetPool<PreparationRequest>();
+
+			foreach (var hitEntity in _hitFilter)
+			{
+				var hit = _world.GetPool<HitRequest>().Get(hitEntity);
+				if (!playerPool.Has(hit.SourceEntity))
+					continue;
+
+				var skillEntities = skillsOwnerPool.Get(hit.SourceEntity).SkillsEntities;
+				if (hit.SourceSkillEntity != skillEntities[0])
+					continue;
+
+				foreach (var skillEntity in skillEntities)
+				{
+					if (!triggerPool.Has(skillEntity) || triggerPool.Get(skillEntity) != TriggerId.OnHit)
+						continue;
+
+					if (cooldownPool.Has(skillEntity) || preparationPool.Has(skillEntity)
+						|| preparationRequestPool.Has(skillEntity))
+						continue;
+
+					preparationRequestPool.Add(skillEntity);
+				}
+			}
+		}
 	}
 }

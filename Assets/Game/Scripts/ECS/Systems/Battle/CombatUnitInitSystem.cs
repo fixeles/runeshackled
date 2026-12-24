@@ -107,9 +107,26 @@ namespace ECS.Systems.Battle
 
 		private void AddSkills(int ownerEntity, CombatUnitConfig config)
 		{
-			var skillIds = _world.GetPool<PlayerCharacter>().Has(ownerEntity)
-				? new[] { _cms.GameConfig.Weapons.Get(_runtimeData.SelectedWeapon).SkillId }
-				: config.Skills;
+			var isPlayer = _world.GetPool<PlayerCharacter>().Has(ownerEntity);
+			var skillIds = config.Skills;
+			var hasOnHitTrigger = false;
+
+			if (isPlayer)
+			{
+				var weaponConfig = _cms.GameConfig.Weapons.Get(_runtimeData.SelectedWeapon);
+				foreach (var triggerId in weaponConfig.Triggers)
+				{
+					if (triggerId != TriggerId.OnHit)
+						continue;
+
+					hasOnHitTrigger = true;
+					break;
+				}
+
+				skillIds = hasOnHitTrigger
+					? new[] { weaponConfig.SkillId, SkillId.bomb_throw }
+					: new[] { weaponConfig.SkillId };
+			}
 
 			ref var skills = ref _world.GetPool<SkillsOwner>().Add(ownerEntity);
 			skills.SkillsEntities = new int[skillIds.Length];
@@ -121,6 +138,9 @@ namespace ECS.Systems.Battle
 				_world.GetPool<SkillId>().Add(skillEntity) = skillIds[i];
 				_world.GetPool<InitRequest>().Add(skillEntity);
 				_world.GetPool<ChildComponent>().Add(skillEntity).OwnerEntity = ownerEntity;
+
+				if (isPlayer && hasOnHitTrigger && i == 1)
+					_world.GetPool<TriggerId>().Add(skillEntity) = TriggerId.OnHit;
 			}
 		}
 	}

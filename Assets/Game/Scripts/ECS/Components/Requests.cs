@@ -29,6 +29,7 @@ namespace ECS.Components
 	public struct HitRequest
 	{
 		public int SourceEntity;
+		public int SourceSkillEntity;
 		public int TargetEntity;
 		public Vector3 HitPoint;
 		public Vector3 HitNormal;

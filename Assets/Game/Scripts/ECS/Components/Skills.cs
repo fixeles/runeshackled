@@ -41,6 +41,7 @@ namespace ECS.Components
 		public float HorizontalDistance;
 		public float Damage;
 		public int SourceEntity;
+		public int SourceSkillEntity;
 		public int TargetEntity;
 		public int LayerMask;
 	}

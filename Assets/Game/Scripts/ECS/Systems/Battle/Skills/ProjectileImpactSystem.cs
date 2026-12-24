@@ -79,6 +79,7 @@ namespace ECS.Systems.Battle.Skills
 			var hitEntity = _world.NewEntity(appStateLifetime);
 			ref var hitRequest = ref _world.GetPool<HitRequest>().Add(hitEntity);
 			hitRequest.SourceEntity = projectile.SourceEntity;
+			hitRequest.SourceSkillEntity = projectile.SourceSkillEntity;
 			hitRequest.TargetEntity = targetEntity;
 			hitRequest.HitPoint = hitPoint;
 			hitRequest.HitNormal = hitNormal;

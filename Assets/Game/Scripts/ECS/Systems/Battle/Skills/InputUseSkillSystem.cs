@@ -1,4 +1,5 @@
 ﻿using ECS.Components;
+using Enum;
 using Leopotam.EcsLite;
 using UnityEngine.InputSystem;
 using VContainer;
@@ -16,7 +17,7 @@ namespace ECS.Systems.Battle.Skills
 		{
 			_inputs = inputs;
 			_world = world;
-			_filter = _world.Filter<SelectedSkill>().End();
+			_filter = _world.Filter<SelectedSkill>().Exc<TriggerId>().End();
 		}
 
 

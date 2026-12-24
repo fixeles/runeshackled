@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: SwordWeaponConfig
   m_EditorClassIdentifier: Assembly-CSharp::Database.Weapons.WeaponConfig
   <SkillId>k__BackingField: 0
-  <Triggers>k__BackingField: 00000000
+  <Triggers>k__BackingField:
+  - 0
