@@ -15,6 +15,16 @@ namespace ECS.Systems.Battle.Skills
 		private readonly EcsWorld _world;
 		private readonly CMS _cms;
 		private readonly EcsFilter _initFilter;
+		private readonly EcsPool<SkillId> _skillIdPool;
+		private readonly EcsPool<Damage> _damagePool;
+		private readonly EcsPool<Range> _rangePool;
+		private readonly EcsPool<SelectedSkill> _selectedSkillPool;
+		private readonly EcsPool<ChildComponent> _childPool;
+		private readonly EcsPool<EnemyTeam> _enemyTeamPool;
+		private readonly EcsPool<Maskable> _maskablePool;
+		private readonly EcsPool<AiSkillUse> _aiSkillUsePool;
+		private readonly EcsPool<ProjectileSkillComponent> _projectileSkillPool;
+		private readonly EcsPool<AoeSkillComponent> _aoeSkillPool;
 
 		[Inject]
 		public SkillAssemblySystem(EcsWorld world, CMS cms)
@@ -22,26 +32,36 @@ namespace ECS.Systems.Battle.Skills
 			_world = world;
 			_cms = cms;
 			_initFilter = world.Filter<SkillId>().Inc<InitRequest>().End();
+			_skillIdPool = world.GetPool<SkillId>();
+			_damagePool = world.GetPool<Damage>();
+			_rangePool = world.GetPool<Range>();
+			_selectedSkillPool = world.GetPool<SelectedSkill>();
+			_childPool = world.GetPool<ChildComponent>();
+			_enemyTeamPool = world.GetPool<EnemyTeam>();
+			_maskablePool = world.GetPool<Maskable>();
+			_aiSkillUsePool = world.GetPool<AiSkillUse>();
+			_projectileSkillPool = world.GetPool<ProjectileSkillComponent>();
+			_aoeSkillPool = world.GetPool<AoeSkillComponent>();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
 			foreach (var skillEntity in _initFilter)
 			{
-				var skillId = _world.GetPool<SkillId>().Get(skillEntity);
+				var skillId = _skillIdPool.Get(skillEntity);
 				var config = _cms.GameConfig.Skills.Get(skillId);
-				_world.GetPool<Damage>().Add(skillEntity).Value = config.Damage;
-				_world.GetPool<Range>().Add(skillEntity).Value = config.Range;
-				_world.GetPool<SelectedSkill>().Add(skillEntity);
+				_damagePool.Add(skillEntity).Value = config.Damage;
+				_rangePool.Add(skillEntity).Value = config.Range;
+				_selectedSkillPool.Add(skillEntity);
 
-				var ownerEntity = _world.GetPool<ChildComponent>().Get(skillEntity).OwnerEntity;
-				var isEnemy = _world.GetPool<EnemyTeam>().Has(ownerEntity);
-				_world.GetPool<Maskable>().Add(skillEntity).LayerMask = LayerMask.GetMask(isEnemy ? "Player" : "Enemy");
+				var ownerEntity = _childPool.Get(skillEntity).OwnerEntity;
+				var isEnemy = _enemyTeamPool.Has(ownerEntity);
+				_maskablePool.Add(skillEntity).LayerMask = LayerMask.GetMask(isEnemy ? "Player" : "Enemy");
 
 				if (isEnemy)
 				{
 					var useDistance = Mathf.Max(MinimumAiUseDistance, config.Range - AiUseRangeMargin);
-					_world.GetPool<AiSkillUse>().Add(skillEntity).SqrDistanceToUse = useDistance * useDistance;
+					_aiSkillUsePool.Add(skillEntity).SqrDistanceToUse = useDistance * useDistance;
 				}
 
 				AssembleModules(skillEntity, config);
@@ -59,16 +79,16 @@ namespace ECS.Systems.Battle.Skills
 				{
 					case ProjectileSkillModuleConfig projectile:
 					{
-						ref var component = ref _world.GetPool<ProjectileSkillComponent>().GetOrAdd(skillEntity);
+						ref var component = ref _projectileSkillPool.GetOrAdd(skillEntity);
 						component.PoolKey = projectile.PoolKey;
 						component.ProjectilesCount = projectile.ProjectilesCount;
 						component.Speed = projectile.ProjectileSpeed;
-					component.TrajectoryType = projectile.TrajectoryType;
+						component.TrajectoryType = projectile.TrajectoryType;
 						break;
 					}
 					case AoeSkillModuleConfig aoe:
 					{
-						ref var component = ref _world.GetPool<AoeSkillComponent>().GetOrAdd(skillEntity);
+						ref var component = ref _aoeSkillPool.GetOrAdd(skillEntity);
 						component.Radius = aoe.Radius;
 						component.DamageMultiplier = aoe.Multiplier;
 						break;

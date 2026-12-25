@@ -5,28 +5,25 @@ using VContainer;
 
 namespace ECS.Systems.Timer
 {
-	public class TimerUpdateSystem : IEcsRunSystem, IEcsInitSystem
+	public class TimerUpdateSystem : IEcsRunSystem
 	{
 		private readonly EcsWorld _world;
-		private EcsFilter _filter;
+		private readonly EcsFilter _filter;
+		private readonly EcsPool<TimerComponent> _timerPool;
 
 		[Inject]
 		public TimerUpdateSystem(EcsWorld world)
 		{
 			_world = world;
-		}
-
-		public void Init(IEcsSystems systems)
-		{
-			_filter = _world.Filter<TimerComponent>().End();
+			_filter = world.Filter<TimerComponent>().End();
+			_timerPool = world.GetPool<TimerComponent>();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
-			var pool = _world.GetPool<TimerComponent>();
 			foreach (var entity in _filter)
 			{
-				ref var timer = ref pool.Get(entity);
+				ref var timer = ref _timerPool.Get(entity);
 				var deltaTime = Time.deltaTime;
 				timer.TimeLeft -= deltaTime;
 
@@ -37,7 +34,7 @@ namespace ECS.Systems.Timer
 				if (timer.Loop)
 					timer.TimeLeft += timer.LoopTime;
 				else
-					systems.GetWorld().DelEntity(entity);
+					_world.DelEntity(entity);
 			}
 		}
 	}

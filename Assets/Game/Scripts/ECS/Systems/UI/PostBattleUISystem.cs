@@ -11,7 +11,7 @@ namespace ECS.Systems.UI
 		private readonly EcsWorld _world;
 
 		[Inject]
-		public PostBattleUISystem(IUIService uiService, EcsWorld world) : base(uiService)
+		public PostBattleUISystem(IUIService uiService, EcsWorld world) : base(world, uiService)
 		{
 			_world = world;
 		}

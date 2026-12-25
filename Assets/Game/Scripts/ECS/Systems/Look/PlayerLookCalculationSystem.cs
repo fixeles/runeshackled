@@ -2,18 +2,24 @@
 using ECS.Extensions;
 using Leopotam.EcsLite;
 using UnityEngine;
+using VContainer;
 
 namespace ECS.Systems.Look
 {
-	public class PlayerLookCalculationSystem : IEcsRunSystem, IEcsInitSystem
+	public class PlayerLookCalculationSystem : IEcsRunSystem
 	{
-		private EcsFilter _playerFilter;
-		private Camera _camera;
+		private readonly EcsFilter _playerFilter;
+		private readonly EcsPool<LookDirection> _lookDirectionPool;
+		private readonly EcsPool<AimPoint> _aimPointPool;
+		private readonly Camera _camera;
 
-		public void Init(IEcsSystems systems)
+		[Inject]
+		public PlayerLookCalculationSystem(EcsWorld world)
 		{
+			_playerFilter = world.Filter<PlayerCharacter>().Inc<LookDirection>().End();
+			_lookDirectionPool = world.GetPool<LookDirection>();
+			_aimPointPool = world.GetPool<AimPoint>();
 			_camera = Camera.main;
-			_playerFilter = systems.GetWorld().Filter<PlayerCharacter>().Inc<LookDirection>().End();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -23,12 +29,11 @@ namespace ECS.Systems.Look
 			if (!groundPlane.Raycast(ray, out float distance))
 				return;
 
-			var world = systems.GetWorld();
 			foreach (var entity in _playerFilter)
 			{
-				ref var lookComponent = ref world.GetPool<LookDirection>().Get(entity);
+				ref var lookComponent = ref _lookDirectionPool.Get(entity);
 				var aimPosition = ray.GetPoint(distance);
-				ref var aimPoint = ref world.GetPool<AimPoint>().GetOrAdd(entity);
+				ref var aimPoint = ref _aimPointPool.GetOrAdd(entity);
 				aimPoint.Position = aimPosition;
 
 				var lookPosition = aimPosition;
