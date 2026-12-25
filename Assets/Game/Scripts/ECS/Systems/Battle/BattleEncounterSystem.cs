@@ -2,7 +2,6 @@ using Database;
 using ECS.Components;
 using ECS.Mono;
 using Leopotam.EcsLite;
-using UnityEngine;
 using VContainer;
 
 namespace ECS.Systems.Battle
@@ -66,7 +65,11 @@ namespace ECS.Systems.Battle
 				var enemyConfig = _cms.GameConfig.CombatUnits.Get(encounter.EnemyId);
 				while (enemyConfig.SpawnCost <= spawnBudget)
 				{
-					var spawnPosition = GetEnemySpawnPosition(enemyConfig);
+					var spawnPosition = SpawnHelper.GetEnemySpawnPosition(
+						_playerFilter,
+						_positionPool,
+						enemyConfig,
+						Vector3.zero);
 					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition);
 					_world.GetPool<LevelTarget>().Add(enemyEntity);
 					_world.GetPool<EncounterEnemyComponent>().Add(enemyEntity).EncounterEntity = encounterEntity;
@@ -75,22 +78,6 @@ namespace ECS.Systems.Battle
 
 				_world.GetPool<InProgress>().Add(encounterEntity);
 			}
-		}
-
-		private Vector3 GetEnemySpawnPosition(CombatUnitConfig config)
-		{
-			foreach (var playerEntity in _playerFilter)
-			{
-				var playerPosition = _positionPool.Get(playerEntity).Value;
-				var direction = Random.insideUnitCircle.normalized;
-				if (direction.sqrMagnitude == 0)
-					direction = Vector2.right;
-
-				var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
-				return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
-			}
-
-			return Vector3.zero;
 		}
 
 		private void CompleteFinishedEncounters()
