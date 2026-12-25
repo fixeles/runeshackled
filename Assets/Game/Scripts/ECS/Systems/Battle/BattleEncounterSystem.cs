@@ -1,5 +1,6 @@
 using Database;
 using ECS.Components;
+using ECS.Extensions;
 using ECS.Mono;
 using Leopotam.EcsLite;
 using VContainer;
@@ -47,13 +48,9 @@ namespace ECS.Systems.Battle
 		{
 			foreach (var encounterEntity in _requestFilter)
 			{
-				var requestPool = _world.GetPool<InteractRequest>();
-				var interactablePool = _world.GetPool<MonoReference<InteractableView>>();
-				var levelTargetPool = _world.GetPool<LevelTarget>();
-				requestPool.Del(encounterEntity);
-				interactablePool.Del(encounterEntity);
-				if (levelTargetPool.Has(encounterEntity))
-					levelTargetPool.Del(encounterEntity);
+				_world.GetPool<InteractRequest>().Del(encounterEntity);
+				_world.GetPool<MonoReference<InteractableView>>().Del(encounterEntity);
+				_world.GetPool<LevelTarget>().TryDel(encounterEntity);
 
 				var lifetime = _world.GetEntityLifetime(encounterEntity);
 				var difficulty = 0;

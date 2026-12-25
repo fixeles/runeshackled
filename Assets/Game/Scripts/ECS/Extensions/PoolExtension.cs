@@ -28,6 +28,15 @@ namespace ECS.Extensions
 			return true;
 		}
 
+		public static bool TryDel<T>(this EcsPool<T> pool, int entity) where T : struct
+		{
+			if (!pool.Has(entity))
+				return false;
+
+			pool.Del(entity);
+			return true;
+		}
+
 		public static bool TryAdd<T>(this EcsPool<T> pool, int entity, out T component) where T : struct
 		{
 			var hasComponent = pool.Has(entity);
