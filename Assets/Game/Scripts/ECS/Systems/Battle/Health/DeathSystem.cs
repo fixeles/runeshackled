@@ -9,7 +9,6 @@ namespace ECS.Systems.Battle.Health
 {
 	public class DeathSystem : IEcsRunSystem
 	{
-		private const float ClearDelay = 2f;
 		private readonly EcsFilter _navigationFilter;
 		private readonly EcsFilter _deathFilter;
 		private readonly EcsFilter _hitableFilter;

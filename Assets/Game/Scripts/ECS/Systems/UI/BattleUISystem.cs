@@ -58,7 +58,6 @@ namespace ECS.Systems.UI
 		{
 			var skills = _ecsWorld.GetPool<SkillsOwner>().Get(playerEntity).SkillsEntities;
 			var skillViewPool = _ecsWorld.GetPool<MonoReference<UISkillView>>();
-			var createdViews = new List<(int SkillEntity, UISkillView View)>(skills.Length);
 
 			foreach (var skillEntity in skills)
 			{
@@ -70,7 +69,6 @@ namespace ECS.Systems.UI
 
 				skillViewPool.Add(skillEntity).Reference = view;
 				window.AddSkill(view);
-				createdViews.Add((skillEntity, view));
 			}
 		}
 

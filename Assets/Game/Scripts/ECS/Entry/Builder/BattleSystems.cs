@@ -2,6 +2,7 @@
 using ECS.Systems.Battle;
 using ECS.Systems.Battle.Health;
 using ECS.Systems.Battle.Skills;
+using ECS.Systems.Battle.Triggers;
 using ECS.Systems.Interaction;
 using ECS.Systems.UI;
 using ECS.Systems.Look;
@@ -39,10 +40,12 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<InputUseSkillSystem>())
 				.Add(CreateSystem<AiSkillUseSystem>())
 				.Add(CreateSystem<UsePreparationSystem>())
+				
 				.Add(CreateSystem<RaycastAttackSystem>())
+				.Add(CreateSystem<ProjectileImpactSystem>())
+				.Add(CreateSystem<OnHitTriggerSystem>())
 				.Add(CreateSystem<ProjectileLaunchSystem>())
 				.Add(CreateSystem<ArcProjectileTrajectorySystem>())
-				.Add(CreateSystem<ProjectileImpactSystem>())
 
 				.Add(CreateSystem<ImmobilizationSystem>())
 				.Add(CreateSystem<MoveSystem>())

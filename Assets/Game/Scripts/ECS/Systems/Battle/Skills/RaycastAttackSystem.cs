@@ -51,7 +51,7 @@ namespace ECS.Systems.Battle.Skills
 				var appStateLifetime = StateMachineHelper.GetAppStateLifetime(_world);
 				var hitRequestEntity = _world.NewEntity(appStateLifetime);
 				ref var hitRequest = ref _world.GetPool<HitRequest>().Add(hitRequestEntity);
-				hitRequest.SourceEntity = ownerEntity;
+				hitRequest.SourceEntity = skillEntity;
 				hitRequest.TargetEntity = hitableMono.Entity;
 				hitRequest.HitPoint = hit.point;
 				hitRequest.HitNormal = hit.normal;

@@ -43,8 +43,6 @@ namespace ECS.Systems.Battle.Skills
 				var aoePool = _world.GetPool<AoeSkillComponent>();
 				var ownerEntity = _world.GetPool<ChildComponent>().Get(skillEntity).OwnerEntity;
 				var skill = _world.GetPool<ProjectileSkillComponent>().Get(skillEntity);
-				if (string.IsNullOrEmpty(skill.PoolKey) || !aimPointPool.Has(ownerEntity))
-					continue;
 
 				var aimPoint = aimPointPool.Get(ownerEntity);
 				var targetPosition = aimPoint.Position;
@@ -64,7 +62,7 @@ namespace ECS.Systems.Battle.Skills
 						: ProjectileVolleyDuration * i / (projectileCount - MinimumProjectileCount);
 					if (i == 0)
 					{
-						SpawnProjectile(ownerEntity, targetEntity, targetPosition, ownerPosition,
+						SpawnProjectile(skillEntity, ownerEntity, targetEntity, targetPosition, ownerPosition,
 							skill, layerMask, damage, hasAoe, aoe);
 						continue;
 					}
@@ -72,7 +70,7 @@ namespace ECS.Systems.Battle.Skills
 					var timerEntity = _world.NewEntity(ownerEntity);
 					ref var timer = ref _world.GetPool<TimerComponent>().Add(timerEntity);
 					timer.TimeLeft = spawnDelay;
-					timer.Callback = () => SpawnProjectile(ownerEntity, targetEntity, targetPosition,
+					timer.Callback = () => SpawnProjectile(skillEntity, ownerEntity, targetEntity, targetPosition,
 						ownerPosition, skill, layerMask, damage, hasAoe, aoe);
 				}
 
@@ -81,7 +79,7 @@ namespace ECS.Systems.Battle.Skills
 			}
 		}
 
-		private void SpawnProjectile(int ownerEntity, int targetEntity, Vector3 targetPosition, Vector3 ownerPosition,
+		private void SpawnProjectile(int skillEntity, int ownerEntity, int targetEntity, Vector3 targetPosition, Vector3 ownerPosition,
 			ProjectileSkillComponent skill, int layerMask, float damage, bool hasAoe, AoeSkillComponent aoe)
 		{
 			var spawnOffset = Random.insideUnitCircle * SpawnOffsetRadius;
@@ -102,7 +100,7 @@ namespace ECS.Systems.Battle.Skills
 			projectile.HorizontalDistance = Vector2.Distance(
 				new Vector2(startPosition.x, startPosition.z), new Vector2(targetPosition.x, targetPosition.z));
 			projectile.Damage = damage;
-			projectile.SourceEntity = ownerEntity;
+			projectile.SourceEntity = skillEntity;
 			projectile.TargetEntity = targetEntity;
 			projectile.LayerMask = layerMask;
 

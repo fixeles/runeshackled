@@ -85,7 +85,7 @@ namespace ECS.Systems.Battle.Skills
 
 			var damageEntity = _world.NewEntity(targetEntity);
 			ref var damageRequest = ref _world.GetPool<DamageRequest>().Add(damageEntity);
-			damageRequest.SourceEntity = projectile.SourceEntity;
+			damageRequest.SourceEntity = _world.GetPool<ChildComponent>().Get(projectile.SourceEntity).OwnerEntity;
 			damageRequest.TargetEntity = targetEntity;
 			damageRequest.DamageValue = projectile.Damage * damageMultiplier;
 		}
