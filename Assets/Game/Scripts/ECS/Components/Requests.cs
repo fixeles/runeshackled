@@ -34,6 +34,12 @@ namespace ECS.Components
 		public Vector3 HitNormal;
 	}
 
+	public struct KillRequest
+	{
+		public int SourceEntity;
+		public int TargetEntity;
+	}
+
 	public struct ChangeStateRequest
 	{
 		public AppState TargetState;
