@@ -8,7 +8,6 @@ namespace ECS.Systems.Look
 {
 	public class PlayerLookCalculationSystem : IEcsRunSystem
 	{
-		private readonly EcsWorld _world;
 		private readonly EcsFilter _playerFilter;
 		private readonly EcsPool<LookDirection> _lookDirectionPool;
 		private readonly EcsPool<AimPoint> _aimPointPool;
@@ -17,7 +16,6 @@ namespace ECS.Systems.Look
 		[Inject]
 		public PlayerLookCalculationSystem(EcsWorld world)
 		{
-			_world = world;
 			_playerFilter = world.Filter<PlayerCharacter>().Inc<LookDirection>().End();
 			_lookDirectionPool = world.GetPool<LookDirection>();
 			_aimPointPool = world.GetPool<AimPoint>();
