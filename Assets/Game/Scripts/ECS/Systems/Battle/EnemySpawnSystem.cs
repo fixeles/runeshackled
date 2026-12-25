@@ -1,4 +1,5 @@
-﻿using Database;
+﻿using System.Collections.Generic;
+using Database;
 using ECS.Components;
 using ECS.FSM;
 using Enum;
@@ -22,6 +23,8 @@ namespace ECS.Systems.Battle
 		private readonly EcsPool<PositionComponent> _positionPool;
 		private readonly EcsPool<CooldownComponent> _cooldownPool;
 		private readonly EcsPool<DifficultyComponent> _difficultyPool;
+		private readonly EcsPool<UnitId> _unitIdPool;
+		private readonly UnitId[] _spawnableUnitIds;
 		public AppState TargetState => AppState.Battle;
 
 		[Inject]
@@ -36,6 +39,16 @@ namespace ECS.Systems.Battle
 			_positionPool = _world.GetPool<PositionComponent>();
 			_cooldownPool = _world.GetPool<CooldownComponent>();
 			_difficultyPool = _world.GetPool<DifficultyComponent>();
+			_unitIdPool = _world.GetPool<UnitId>();
+
+			var unitIds = new List<UnitId>();
+			foreach (UnitId unitId in System.Enum.GetValues(typeof(UnitId)))
+			{
+				if (unitId != UnitId.player)
+					unitIds.Add(unitId);
+			}
+
+			_spawnableUnitIds = unitIds.ToArray();
 		}
 
 		public void Enter(Lifetime lifetime)
@@ -50,22 +63,41 @@ namespace ECS.Systems.Battle
 			foreach (var difficultyEntity in _difficultyFilter)
 			{
 				var difficulty = _difficultyPool.Get(difficultyEntity).Value.Value;
-				var targetEnemyCount = _cms.GameConfig.GetEnemySpawnBudget(difficulty);
-				var aliveEnemyCount = 0;
+				var spawnBudget = _cms.GameConfig.GetEnemySpawnBudget(difficulty);
+				var usedBudget = 0;
 
 				foreach (var enemyEntity in _enemyFilter)
 				{
-					aliveEnemyCount++;
+					var unitId = _unitIdPool.Get(enemyEntity);
+					usedBudget += _cms.GameConfig.CombatUnits.Get(unitId).SpawnCost;
 				}
 
-				var enemiesToSpawn = targetEnemyCount - aliveEnemyCount;
+				var remainingBudget = spawnBudget - usedBudget;
 				foreach (var spawnerEntity in _spawnerFilter)
 				{
-					var config = _cms.GameConfig.CombatUnits.Get(UnitId.base_enemy);
-					for (var i = 0; i < enemiesToSpawn; i++)
+					while (remainingBudget > 0)
 					{
-						var spawnPosition = GetEnemySpawnPosition(config, Vector3.zero);
-						SpawnHelper.SpawnEnemy(_world.GetEntityLifetime(spawnerEntity), _world, UnitId.base_enemy, spawnPosition);
+						var affordableUnitIds = new List<UnitId>();
+						foreach (var unitId in _spawnableUnitIds)
+						{
+							var unitConfig = _cms.GameConfig.CombatUnits.Get(unitId);
+							if (unitConfig.SpawnCost <= remainingBudget)
+								affordableUnitIds.Add(unitId);
+						}
+
+						if (affordableUnitIds.Count == 0)
+							break;
+
+						var selectedUnitId = affordableUnitIds[Random.Range(0, affordableUnitIds.Count)];
+						var selectedConfig = _cms.GameConfig.CombatUnits.Get(selectedUnitId);
+						var spawnPosition = GetEnemySpawnPosition(selectedConfig, Vector3.zero);
+						SpawnHelper.SpawnEnemy(
+							_world.GetEntityLifetime(spawnerEntity),
+							_world,
+							selectedUnitId,
+							spawnPosition);
+
+						remainingBudget -= selectedConfig.SpawnCost;
 					}
 
 					_cooldownPool.Add(spawnerEntity).TimeLeft = SpawnCheckInterval;
