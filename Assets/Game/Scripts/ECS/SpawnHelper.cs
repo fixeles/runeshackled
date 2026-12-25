@@ -1,5 +1,5 @@
-﻿using ECS.Components;
-using ECS.Extensions;
+using Database;
+using ECS.Components;
 using Enum;
 using JetBrains.Lifetimes;
 using Leopotam.EcsLite;
@@ -25,6 +25,26 @@ namespace ECS
 			SetSpawnPosition(world, enemyEntity, spawnPointPosition);
 			world.GetPool<InitRequest>().Add(enemyEntity);
 			return enemyEntity;
+		}
+
+		public static Vector3 GetEnemySpawnPosition(
+			EcsFilter playerFilter,
+			EcsPool<PositionComponent> positionPool,
+			CombatUnitConfig config,
+			Vector3 fallbackPosition)
+		{
+			foreach (var playerEntity in playerFilter)
+			{
+				var playerPosition = positionPool.Get(playerEntity).Value;
+				var direction = Random.insideUnitCircle.normalized;
+				if (direction.sqrMagnitude == 0)
+					direction = Vector2.right;
+
+				var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
+				return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
+			}
+
+			return fallbackPosition;
 		}
 
 		public static void SetSpawnPosition(EcsWorld world, int entity, Vector3 position)
