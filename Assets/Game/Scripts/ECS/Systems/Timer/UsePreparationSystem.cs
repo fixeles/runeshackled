@@ -10,18 +10,32 @@ namespace ECS.Systems.Timer
 {
 	public class UsePreparationSystem : IEcsRunSystem
 	{
-		private readonly EcsFilter _preparationFilter;
-		private readonly EcsFilter _requestsFilter;
 		private readonly EcsWorld _world;
 		private readonly CMS _cms;
+		private readonly EcsFilter _preparationFilter;
+		private readonly EcsFilter _requestsFilter;
+		private readonly EcsPool<PreparationComponent> _preparationPool;
+		private readonly EcsPool<PreparationRequest> _preparationRequestPool;
+		private readonly EcsPool<CooldownComponent> _cooldownPool;
+		private readonly EcsPool<UseRequest> _useRequestPool;
+		private readonly EcsPool<SkillId> _skillIdPool;
+		private readonly EcsPool<ChildComponent> _childPool;
+		private readonly EcsPool<ImmobilizedComponent> _immobilizedPool;
 
 		[Inject]
 		public UsePreparationSystem(EcsWorld world, CMS cms)
 		{
 			_world = world;
 			_cms = cms;
-			_preparationFilter = _world.Filter<PreparationComponent>().End();
-			_requestsFilter = _world.Filter<PreparationRequest>().Exc<PreparationComponent>().Exc<CooldownComponent>().End();
+			_preparationFilter = world.Filter<PreparationComponent>().End();
+			_requestsFilter = world.Filter<PreparationRequest>().Exc<PreparationComponent>().Exc<CooldownComponent>().End();
+			_preparationPool = world.GetPool<PreparationComponent>();
+			_preparationRequestPool = world.GetPool<PreparationRequest>();
+			_cooldownPool = world.GetPool<CooldownComponent>();
+			_useRequestPool = world.GetPool<UseRequest>();
+			_skillIdPool = world.GetPool<SkillId>();
+			_childPool = world.GetPool<ChildComponent>();
+			_immobilizedPool = world.GetPool<ImmobilizedComponent>();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -30,15 +44,14 @@ namespace ECS.Systems.Timer
 
 			foreach (var entity in _preparationFilter)
 			{
-				var pool = _world.GetPool<PreparationComponent>();
-				ref var preparationComponent = ref pool.Get(entity);
+				ref var preparationComponent = ref _preparationPool.Get(entity);
 				preparationComponent.TimeLeft -= Time.deltaTime;
 
 				if (preparationComponent.TimeLeft > 0)
 					continue;
 
-				pool.Del(entity);
-				_world.GetPool<UseRequest>().Add(entity);
+				_preparationPool.Del(entity);
+				_useRequestPool.Add(entity);
 			}
 		}
 
@@ -46,15 +59,15 @@ namespace ECS.Systems.Timer
 		{
 			foreach (var entity in _requestsFilter)
 			{
-				var skillId = _world.GetPool<SkillId>().Get(entity);
+				var skillId = _skillIdPool.Get(entity);
 				var skillConfig = _cms.GameConfig.Skills.Get(skillId);
 				var castTime = skillConfig.CastTime;
-				_world.GetPool<PreparationComponent>().Add(entity).TimeLeft = castTime;
+				_preparationPool.Add(entity).TimeLeft = castTime;
 
 				if (!skillConfig.CanMoveWhileCast)
 				{
-					var owner = _world.GetPool<ChildComponent>().Get(entity).OwnerEntity;
-					_world.GetPool<ImmobilizedComponent>().GetOrAdd(owner).TimeLeft = castTime;
+					var owner = _childPool.Get(entity).OwnerEntity;
+					_immobilizedPool.GetOrAdd(owner).TimeLeft = castTime;
 				}
 
 				//todo: start animation? or another system?
