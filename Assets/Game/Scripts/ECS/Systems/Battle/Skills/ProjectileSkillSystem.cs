@@ -21,6 +21,20 @@ namespace ECS.Systems.Battle.Skills
 		private readonly CMS _cms;
 		private readonly IObjectPool _objectPool;
 		private readonly EcsFilter _skillFilter;
+		private readonly EcsPool<AimPoint> _aimPointPool;
+		private readonly EcsPool<HasTargetComponent> _targetPool;
+		private readonly EcsPool<PositionComponent> _positionPool;
+		private readonly EcsPool<Maskable> _maskPool;
+		private readonly EcsPool<AoeSkillComponent> _aoePool;
+		private readonly EcsPool<ChildComponent> _childPool;
+		private readonly EcsPool<ProjectileSkillComponent> _projectileSkillPool;
+		private readonly EcsPool<SkillId> _skillIdPool;
+		private readonly EcsPool<Damage> _damagePool;
+		private readonly EcsPool<TimerComponent> _timerPool;
+		private readonly EcsPool<CooldownComponent> _cooldownPool;
+		private readonly EcsPool<MonoReference<ProjectileView>> _projectileViewPool;
+		private readonly EcsPool<ProjectileComponent> _projectilePool;
+		private readonly EcsPool<ArcProjectileTrajectory> _arcTrajectoryPool;
 
 		[Inject]
 		public ProjectileLaunchSystem(EcsWorld world, CMS cms, IObjectPool objectPool)
@@ -30,30 +44,38 @@ namespace ECS.Systems.Battle.Skills
 			_objectPool = objectPool;
 			_skillFilter = world.Filter<SkillId>().Inc<UseRequest>().Inc<ProjectileSkillComponent>()
 				.Exc<CooldownComponent>().End();
+			_aimPointPool = world.GetPool<AimPoint>();
+			_targetPool = world.GetPool<HasTargetComponent>();
+			_positionPool = world.GetPool<PositionComponent>();
+			_maskPool = world.GetPool<Maskable>();
+			_aoePool = world.GetPool<AoeSkillComponent>();
+			_childPool = world.GetPool<ChildComponent>();
+			_projectileSkillPool = world.GetPool<ProjectileSkillComponent>();
+			_skillIdPool = world.GetPool<SkillId>();
+			_damagePool = world.GetPool<Damage>();
+			_timerPool = world.GetPool<TimerComponent>();
+			_cooldownPool = world.GetPool<CooldownComponent>();
+			_projectileViewPool = world.GetPool<MonoReference<ProjectileView>>();
+			_projectilePool = world.GetPool<ProjectileComponent>();
+			_arcTrajectoryPool = world.GetPool<ArcProjectileTrajectory>();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
 			foreach (var skillEntity in _skillFilter)
 			{
-				var aimPointPool = _world.GetPool<AimPoint>();
-				var targetPool = _world.GetPool<HasTargetComponent>();
-				var positionPool = _world.GetPool<PositionComponent>();
-				var maskPool = _world.GetPool<Maskable>();
-				var aoePool = _world.GetPool<AoeSkillComponent>();
-				var ownerEntity = _world.GetPool<ChildComponent>().Get(skillEntity).OwnerEntity;
-				var skill = _world.GetPool<ProjectileSkillComponent>().Get(skillEntity);
-
-				var aimPoint = aimPointPool.Get(ownerEntity);
+				var ownerEntity = _childPool.Get(skillEntity).OwnerEntity;
+				var skill = _projectileSkillPool.Get(skillEntity);
+				var aimPoint = _aimPointPool.Get(ownerEntity);
 				var targetPosition = aimPoint.Position;
-				var targetEntity = targetPool.Has(ownerEntity) ? targetPool.Get(ownerEntity).TargetEntity : -1;
-				var layerMask = maskPool.Get(skillEntity).LayerMask;
-				var config = _cms.GameConfig.Skills.Get(_world.GetPool<SkillId>().Get(skillEntity));
-				var ownerPosition = positionPool.Get(ownerEntity).Value;
+				var targetEntity = _targetPool.Has(ownerEntity) ? _targetPool.Get(ownerEntity).TargetEntity : -1;
+				var layerMask = _maskPool.Get(skillEntity).LayerMask;
+				var config = _cms.GameConfig.Skills.Get(_skillIdPool.Get(skillEntity));
+				var ownerPosition = _positionPool.Get(ownerEntity).Value;
 				var projectileCount = Mathf.Max(MinimumProjectileCount, skill.ProjectilesCount);
-				var damage = _world.GetPool<Damage>().Get(skillEntity).Value;
-				var hasAoe = aoePool.Has(skillEntity);
-				var aoe = hasAoe ? aoePool.Get(skillEntity) : default;
+				var damage = _damagePool.Get(skillEntity).Value;
+				var hasAoe = _aoePool.Has(skillEntity);
+				var aoe = hasAoe ? _aoePool.Get(skillEntity) : default;
 
 				for (var i = 0; i < projectileCount; i++)
 				{
@@ -68,14 +90,14 @@ namespace ECS.Systems.Battle.Skills
 					}
 
 					var timerEntity = _world.NewEntity(ownerEntity);
-					ref var timer = ref _world.GetPool<TimerComponent>().Add(timerEntity);
+					ref var timer = ref _timerPool.Add(timerEntity);
 					timer.TimeLeft = spawnDelay;
 					timer.Callback = () => SpawnProjectile(skillEntity, ownerEntity, targetEntity, targetPosition,
 						ownerPosition, skill, layerMask, damage, hasAoe, aoe);
 				}
 
 				if (config.Cooldown > 0)
-					_world.GetPool<CooldownComponent>().Add(skillEntity).TimeLeft = config.Cooldown;
+					_cooldownPool.Add(skillEntity).TimeLeft = config.Cooldown;
 			}
 		}
 
@@ -86,14 +108,13 @@ namespace ECS.Systems.Battle.Skills
 			var landingOffset = Random.insideUnitCircle * LandingOffsetRadius;
 			var startPosition = ownerPosition + Vector3.up * SpawnHeight + new Vector3(spawnOffset.x, 0, spawnOffset.y);
 			targetPosition += new Vector3(landingOffset.x, 0, landingOffset.y);
-			
-			
+
 			var projectileEntity = _world.NewEntity(ownerEntity);
 			var view = _objectPool.Get<ProjectileView>(skill.PoolKey, _world.GetEntityLifetime(projectileEntity));
 			view.CachedTransform.position = startPosition;
 
-			_world.GetPool<MonoReference<ProjectileView>>().Add(projectileEntity).Reference = view;
-			ref var projectile = ref _world.GetPool<ProjectileComponent>().Add(projectileEntity);
+			_projectileViewPool.Add(projectileEntity).Reference = view;
+			ref var projectile = ref _projectilePool.Add(projectileEntity);
 			projectile.StartPosition = startPosition;
 			projectile.TargetPosition = targetPosition;
 			projectile.Speed = skill.Speed;
@@ -105,9 +126,9 @@ namespace ECS.Systems.Battle.Skills
 			projectile.LayerMask = layerMask;
 
 			if (skill.TrajectoryType == ProjectileTrajectoryType.Arc)
-				_world.GetPool<ArcProjectileTrajectory>().Add(projectileEntity);
+				_arcTrajectoryPool.Add(projectileEntity);
 			if (hasAoe)
-				_world.GetPool<AoeSkillComponent>().Add(projectileEntity) = aoe;
+				_aoePool.Add(projectileEntity) = aoe;
 		}
 	}
 }
