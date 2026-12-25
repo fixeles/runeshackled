@@ -36,9 +36,6 @@ namespace ECS.Systems.Battle
 
 				foreach (var camp in camps)
 				{
-					if (camp.SpawnPoints.Length == 0)
-						continue;
-
 					var encounterEntity = _world.NewEntity(lifetime);
 					_world.GetPool<MonoReference<BattleEncounterMono>>().Add(encounterEntity).Reference = camp;
 					_world.GetPool<MonoReference<InteractableView>>().Add(encounterEntity).Reference = camp.GetComponent<InteractableView>();
