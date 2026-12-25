@@ -37,6 +37,7 @@ namespace ECS.Entry.Builder
 
 				.Add(CreateSystem<PlayerLookCalculationSystem>())
 				.Add(CreateSystem<EnemyAimSystem>())
+				.Add(CreateSystem<TriggeredTagSystem>())
 				.Add(CreateSystem<InputUseSkillSystem>())
 				.Add(CreateSystem<AiSkillUseSystem>())
 				.Add(CreateSystem<UsePreparationSystem>())
