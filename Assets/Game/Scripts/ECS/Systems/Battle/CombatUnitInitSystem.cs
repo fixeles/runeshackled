@@ -119,9 +119,6 @@ namespace ECS.Systems.Battle
 
 				foreach (var triggerId in weaponConfig.Triggers)
 				{
-					if (triggerId != TriggerId.OnHit)
-						continue;
-
 					skillIds.Add(SkillId.bomb_throw);
 					triggerIds.Add(triggerId);
 				}

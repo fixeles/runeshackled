@@ -7,7 +7,6 @@ namespace ECS.Systems.Battle.Health
 	public class DamageSystem : IEcsRunSystem
 	{
 		private readonly EcsFilter _damageFilter;
-		private readonly EcsWorld _world;
 		private readonly EcsPool<DamageRequest> _damagePool;
 		private readonly EcsPool<HealthComponent> _healthPool;
 		private readonly EcsPool<DeathRequest> _deathPool;
@@ -15,11 +14,10 @@ namespace ECS.Systems.Battle.Health
 		[Inject]
 		public DamageSystem(EcsWorld world)
 		{
-			_world = world;
-			_damageFilter = _world.Filter<DamageRequest>().End();
-			_damagePool = _world.GetPool<DamageRequest>();
-			_healthPool = _world.GetPool<HealthComponent>();
-			_deathPool = _world.GetPool<DeathRequest>();
+			_damageFilter = world.Filter<DamageRequest>().End();
+			_damagePool = world.GetPool<DamageRequest>();
+			_healthPool = world.GetPool<HealthComponent>();
+			_deathPool = world.GetPool<DeathRequest>();
 		}
 
 		public void Run(IEcsSystems systems)
