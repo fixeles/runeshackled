@@ -9,6 +9,8 @@
 	public struct InProgress { }
 
 	public struct SelectedSkill { }
+
+	public struct DelayedTag { }
 	
 	public struct AiMovable { }
 
