@@ -16,7 +16,11 @@ namespace ECS.Components
 	public struct InteractRequest { }
 	public struct PreparationRequest { }
 	public struct InitRequest { }
-	public struct DeathRequest { }
+
+	public struct DeathRequest
+	{
+		public int SourceEntity;
+	}
 
 	public struct DamageRequest
 	{
@@ -32,12 +36,6 @@ namespace ECS.Components
 		public int TargetEntity;
 		public Vector3 HitPoint;
 		public Vector3 HitNormal;
-	}
-
-	public struct KillRequest
-	{
-		public int SourceEntity;
-		public int TargetEntity;
 	}
 
 	public struct ChangeStateRequest
