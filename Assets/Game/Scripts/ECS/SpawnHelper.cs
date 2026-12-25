@@ -30,21 +30,16 @@ namespace ECS
 		public static Vector3 GetEnemySpawnPosition(
 			EcsFilter playerFilter,
 			EcsPool<PositionComponent> positionPool,
-			CombatUnitConfig config,
-			Vector3 fallbackPosition)
+			CombatUnitConfig config)
 		{
-			foreach (var playerEntity in playerFilter)
-			{
-				var playerPosition = positionPool.Get(playerEntity).Value;
-				var direction = Random.insideUnitCircle.normalized;
-				if (direction.sqrMagnitude == 0)
-					direction = Vector2.right;
+			var playerEntity = playerFilter.GetRawEntities()[0];
+			var playerPosition = positionPool.Get(playerEntity).Value;
+			var direction = Random.insideUnitCircle.normalized;
+			if (direction.sqrMagnitude == 0)
+				direction = Vector2.right;
 
-				var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
-				return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
-			}
-
-			return fallbackPosition;
+			var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
+			return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
 		}
 
 		public static void SetSpawnPosition(EcsWorld world, int entity, Vector3 position)
