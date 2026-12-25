@@ -1,7 +1,8 @@
-using ECS.Components;
 using Database;
+using ECS.Components;
 using ECS.Mono;
 using Leopotam.EcsLite;
+using UnityEngine;
 using VContainer;
 
 namespace ECS.Systems.Battle
@@ -15,6 +16,8 @@ namespace ECS.Systems.Battle
 		private readonly EcsFilter _enemyFilter;
 		private readonly EcsFilter _difficultyFilter;
 		private readonly EcsPool<DifficultyComponent> _difficultyPool;
+		private readonly EcsFilter _playerFilter;
+		private readonly EcsPool<PositionComponent> _positionPool;
 
 		[Inject]
 		public BattleEncounterSystem(EcsWorld world, CMS cms)
@@ -31,6 +34,8 @@ namespace ECS.Systems.Battle
 			_enemyFilter = world.Filter<EncounterEnemyComponent>().End();
 			_difficultyFilter = world.Filter<DifficultyComponent>().End();
 			_difficultyPool = world.GetPool<DifficultyComponent>();
+			_playerFilter = world.Filter<PlayerCharacter>().Inc<PositionComponent>().End();
+			_positionPool = world.GetPool<PositionComponent>();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -59,12 +64,10 @@ namespace ECS.Systems.Battle
 
 				var spawnBudget = _cms.GameConfig.GetEnemySpawnBudget(difficulty + 1);
 				var enemyConfig = _cms.GameConfig.CombatUnits.Get(encounter.EnemyId);
-				foreach (var spawnPosition in encounter.SpawnPoints)
+				while (enemyConfig.SpawnCost <= spawnBudget)
 				{
-					if (enemyConfig.SpawnCost > spawnBudget)
-						break;
-
-					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition.position);
+					var spawnPosition = GetEnemySpawnPosition(enemyConfig);
+					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition);
 					_world.GetPool<LevelTarget>().Add(enemyEntity);
 					_world.GetPool<EncounterEnemyComponent>().Add(enemyEntity).EncounterEntity = encounterEntity;
 					spawnBudget -= enemyConfig.SpawnCost;
@@ -72,6 +75,22 @@ namespace ECS.Systems.Battle
 
 				_world.GetPool<InProgress>().Add(encounterEntity);
 			}
+		}
+
+		private Vector3 GetEnemySpawnPosition(CombatUnitConfig config)
+		{
+			foreach (var playerEntity in _playerFilter)
+			{
+				var playerPosition = _positionPool.Get(playerEntity).Value;
+				var direction = Random.insideUnitCircle.normalized;
+				if (direction.sqrMagnitude == 0)
+					direction = Vector2.right;
+
+				var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
+				return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
+			}
+
+			return Vector3.zero;
 		}
 
 		private void CompleteFinishedEncounters()
