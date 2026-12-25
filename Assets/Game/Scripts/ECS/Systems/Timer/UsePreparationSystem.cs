@@ -10,13 +10,10 @@ namespace ECS.Systems.Timer
 {
 	public class UsePreparationSystem : IEcsRunSystem
 	{
-		private readonly EcsWorld _world;
 		private readonly CMS _cms;
 		private readonly EcsFilter _preparationFilter;
 		private readonly EcsFilter _requestsFilter;
 		private readonly EcsPool<PreparationComponent> _preparationPool;
-		private readonly EcsPool<PreparationRequest> _preparationRequestPool;
-		private readonly EcsPool<CooldownComponent> _cooldownPool;
 		private readonly EcsPool<UseRequest> _useRequestPool;
 		private readonly EcsPool<SkillId> _skillIdPool;
 		private readonly EcsPool<ChildComponent> _childPool;
@@ -25,13 +22,10 @@ namespace ECS.Systems.Timer
 		[Inject]
 		public UsePreparationSystem(EcsWorld world, CMS cms)
 		{
-			_world = world;
 			_cms = cms;
 			_preparationFilter = world.Filter<PreparationComponent>().End();
 			_requestsFilter = world.Filter<PreparationRequest>().Exc<PreparationComponent>().Exc<CooldownComponent>().End();
 			_preparationPool = world.GetPool<PreparationComponent>();
-			_preparationRequestPool = world.GetPool<PreparationRequest>();
-			_cooldownPool = world.GetPool<CooldownComponent>();
 			_useRequestPool = world.GetPool<UseRequest>();
 			_skillIdPool = world.GetPool<SkillId>();
 			_childPool = world.GetPool<ChildComponent>();
