@@ -59,16 +59,12 @@ namespace ECS.Systems.Battle
 				}
 
 				var enemiesToSpawn = targetEnemyCount - aliveEnemyCount;
-				if (enemiesToSpawn <= 0)
-					continue;
-
 				foreach (var spawnerEntity in _spawnerFilter)
 				{
 					var config = _cms.GameConfig.CombatUnits.Get(UnitId.base_enemy);
-					var spawnPosition = GetEnemySpawnPosition(config, Vector3.zero);
-
 					for (var i = 0; i < enemiesToSpawn; i++)
 					{
+						var spawnPosition = GetEnemySpawnPosition(config, Vector3.zero);
 						SpawnHelper.SpawnEnemy(_world.GetEntityLifetime(spawnerEntity), _world, UnitId.base_enemy, spawnPosition);
 					}
 
