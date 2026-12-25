@@ -93,8 +93,7 @@ namespace ECS.Systems.Battle
 						var spawnPosition = SpawnHelper.GetEnemySpawnPosition(
 							_playerFilter,
 							_positionPool,
-							selectedConfig,
-							Vector3.zero);
+							selectedConfig);
 						SpawnHelper.SpawnEnemy(
 							_world.GetEntityLifetime(spawnerEntity),
 							_world,
