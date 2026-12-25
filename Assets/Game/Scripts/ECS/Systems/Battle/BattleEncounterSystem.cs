@@ -1,5 +1,7 @@
 using ECS.Components;
+using Database;
 using ECS.Mono;
+using Enum;
 using Leopotam.EcsLite;
 using VContainer;
 
@@ -8,14 +10,18 @@ namespace ECS.Systems.Battle
 	public class BattleEncounterSystem : IEcsRunSystem
 	{
 		private readonly EcsWorld _world;
+		private readonly CMS _cms;
 		private readonly EcsFilter _requestFilter;
 		private readonly EcsFilter _inProgressFilter;
 		private readonly EcsFilter _enemyFilter;
+		private readonly EcsFilter _difficultyFilter;
+		private readonly EcsPool<DifficultyComponent> _difficultyPool;
 
 		[Inject]
-		public BattleEncounterSystem(EcsWorld world)
+		public BattleEncounterSystem(EcsWorld world, CMS cms)
 		{
 			_world = world;
+			_cms = cms;
 			_requestFilter = world.Filter<MonoReference<BattleEncounterMono>>()
 				.Inc<MonoReference<InteractableView>>()
 				.Inc<InteractRequest>()
@@ -24,6 +30,8 @@ namespace ECS.Systems.Battle
 				.Inc<InProgress>()
 				.End();
 			_enemyFilter = world.Filter<EncounterEnemyComponent>().End();
+			_difficultyFilter = world.Filter<DifficultyComponent>().End();
+			_difficultyPool = world.GetPool<DifficultyComponent>();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -46,11 +54,21 @@ namespace ECS.Systems.Battle
 
 				var encounter = _world.GetPool<MonoReference<BattleEncounterMono>>().Get(encounterEntity).Reference;
 				var lifetime = _world.GetEntityLifetime(encounterEntity);
+				var difficulty = 0;
+				foreach (var difficultyEntity in _difficultyFilter)
+					difficulty = _difficultyPool.Get(difficultyEntity).Value.Value;
+
+				var spawnBudget = _cms.GameConfig.GetEnemySpawnBudget(difficulty + 1);
+				var enemyConfig = _cms.GameConfig.CombatUnits.Get(encounter.EnemyId);
 				foreach (var spawnPosition in encounter.SpawnPoints)
 				{
+					if (enemyConfig.SpawnCost > spawnBudget)
+						break;
+
 					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition.position);
 					_world.GetPool<LevelTarget>().Add(enemyEntity);
 					_world.GetPool<EncounterEnemyComponent>().Add(enemyEntity).EncounterEntity = encounterEntity;
+					spawnBudget -= enemyConfig.SpawnCost;
 				}
 
 				_world.GetPool<InProgress>().Add(encounterEntity);
