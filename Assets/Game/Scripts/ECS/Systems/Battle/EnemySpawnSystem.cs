@@ -37,7 +37,6 @@ namespace ECS.Systems.Battle
 			_cooldownPool = _world.GetPool<CooldownComponent>();
 			_difficultyPool = _world.GetPool<DifficultyComponent>();
 			_unitIdPool = _world.GetPool<UnitId>();
-
 		}
 
 		public void Enter(Lifetime lifetime)
