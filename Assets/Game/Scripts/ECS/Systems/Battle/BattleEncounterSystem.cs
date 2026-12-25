@@ -2,7 +2,6 @@ using Database;
 using ECS.Components;
 using ECS.Mono;
 using Leopotam.EcsLite;
-using UnityEngine;
 using VContainer;
 
 namespace ECS.Systems.Battle
@@ -56,25 +55,24 @@ namespace ECS.Systems.Battle
 				if (levelTargetPool.Has(encounterEntity))
 					levelTargetPool.Del(encounterEntity);
 
-				var encounter = _world.GetPool<MonoReference<BattleEncounterMono>>().Get(encounterEntity).Reference;
 				var lifetime = _world.GetEntityLifetime(encounterEntity);
 				var difficulty = 0;
 				foreach (var difficultyEntity in _difficultyFilter)
 					difficulty = _difficultyPool.Get(difficultyEntity).Value.Value;
 
-				var spawnBudget = _cms.GameConfig.GetEnemySpawnBudget(difficulty + 1);
-				var enemyConfig = _cms.GameConfig.CombatUnits.Get(encounter.EnemyId);
-				while (enemyConfig.SpawnCost <= spawnBudget)
+				var spawnedEntities = SpawnHelper.SpawnEnemiesByDifficulty(
+					lifetime,
+					_world,
+					_cms.GameConfig,
+					difficulty + 1,
+					0,
+					_playerFilter,
+					_positionPool);
+
+				foreach (var enemyEntity in spawnedEntities)
 				{
-					var spawnPosition = SpawnHelper.GetEnemySpawnPosition(
-						_playerFilter,
-						_positionPool,
-						enemyConfig,
-						Vector3.zero);
-					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition);
 					_world.GetPool<LevelTarget>().Add(enemyEntity);
 					_world.GetPool<EncounterEnemyComponent>().Add(enemyEntity).EncounterEntity = encounterEntity;
-					spawnBudget -= enemyConfig.SpawnCost;
 				}
 
 				_world.GetPool<InProgress>().Add(encounterEntity);
