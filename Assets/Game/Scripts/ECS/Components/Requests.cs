@@ -16,7 +16,11 @@ namespace ECS.Components
 	public struct InteractRequest { }
 	public struct PreparationRequest { }
 	public struct InitRequest { }
-	public struct DeathRequest { }
+
+	public struct DeathRequest
+	{
+		public int SourceEntity;
+	}
 
 	public struct DamageRequest
 	{

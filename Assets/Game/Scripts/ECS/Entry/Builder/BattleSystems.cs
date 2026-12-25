@@ -37,10 +37,11 @@ namespace ECS.Entry.Builder
 
 				.Add(CreateSystem<PlayerLookCalculationSystem>())
 				.Add(CreateSystem<EnemyAimSystem>())
+				.Add(CreateSystem<TriggeredTagSystem>())
 				.Add(CreateSystem<InputUseSkillSystem>())
 				.Add(CreateSystem<AiSkillUseSystem>())
 				.Add(CreateSystem<UsePreparationSystem>())
-				
+
 				.Add(CreateSystem<RaycastAttackSystem>())
 				.Add(CreateSystem<ProjectileImpactSystem>())
 				.Add(CreateSystem<OnHitTriggerSystem>())
@@ -57,6 +58,7 @@ namespace ECS.Entry.Builder
 				.Add(CreateSystem<HealthBarProjectionSystem>())
 				.Add(CreateSystem<HitSystem>())
 				.Add(CreateSystem<DamageSystem>())
+				.Add(CreateSystem<OnKillTriggerSystem>())
 				.Add(CreateSystem<InteractionSystem>())
 				.Add(CreateSystem<PlayerDeathSystem>())
 				.Add(CreateSystem<DeathSystem>())

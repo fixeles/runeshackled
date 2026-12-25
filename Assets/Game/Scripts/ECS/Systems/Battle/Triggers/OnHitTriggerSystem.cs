@@ -16,7 +16,7 @@ namespace ECS.Systems.Battle.Triggers
 		{
 			_world = world;
 			_hitFilter = _world.Filter<HitRequest>().End();
-			_triggerSkillFilter = _world.Filter<TriggerId>().Exc<UseRequest>().End();
+			_triggerSkillFilter = _world.Filter<TriggerId>().Exc<TriggeredTag>().Exc<UseRequest>().End();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -25,7 +25,7 @@ namespace ECS.Systems.Battle.Triggers
 			var skillsOwnerPool = _world.GetPool<SkillsOwner>();
 			var childPool = _world.GetPool<ChildComponent>();
 			var triggerPool = _world.GetPool<TriggerId>();
-			var useRequestPool = _world.GetPool<UseRequest>();
+			var triggeredPool = _world.GetPool<TriggeredTag>();
 
 			foreach (var hitEntity in _hitFilter)
 			{
@@ -45,7 +45,7 @@ namespace ECS.Systems.Battle.Triggers
 						|| childPool.Get(skillEntity).OwnerEntity != ownerEntity)
 						continue;
 
-					useRequestPool.Add(skillEntity);
+					triggeredPool.Add(skillEntity);
 				}
 			}
 		}
