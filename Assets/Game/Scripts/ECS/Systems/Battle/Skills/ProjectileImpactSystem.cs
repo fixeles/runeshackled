@@ -15,20 +15,34 @@ namespace ECS.Systems.Battle.Skills
 		private readonly EcsWorld _world;
 		private readonly EcsFilter _filter;
 		private readonly HashSet<int> _damagedTargets = new();
+		private readonly EcsPool<ProjectileComponent> _projectilePool;
+		private readonly EcsPool<AoeSkillComponent> _aoePool;
+		private readonly EcsPool<HealthComponent> _healthPool;
+		private readonly EcsPool<MonoReference<HitableMono>> _hitablePool;
+		private readonly EcsPool<HitRequest> _hitRequestPool;
+		private readonly EcsPool<DamageRequest> _damageRequestPool;
+		private readonly EcsPool<ChildComponent> _childPool;
 
 		[Inject]
 		public ProjectileImpactSystem(EcsWorld world)
 		{
 			_world = world;
 			_filter = world.Filter<ProjectileComponent>().Inc<ProjectileImpactRequest>().End();
+			_projectilePool = world.GetPool<ProjectileComponent>();
+			_aoePool = world.GetPool<AoeSkillComponent>();
+			_healthPool = world.GetPool<HealthComponent>();
+			_hitablePool = world.GetPool<MonoReference<HitableMono>>();
+			_hitRequestPool = world.GetPool<HitRequest>();
+			_damageRequestPool = world.GetPool<DamageRequest>();
+			_childPool = world.GetPool<ChildComponent>();
 		}
 
 		public void Run(IEcsSystems systems)
 		{
 			foreach (var projectileEntity in _filter)
 			{
-				var projectile = _world.GetPool<ProjectileComponent>().Get(projectileEntity);
-				if (_world.GetPool<AoeSkillComponent>().Has(projectileEntity))
+				var projectile = _projectilePool.Get(projectileEntity);
+				if (_aoePool.Has(projectileEntity))
 					ApplyAreaImpact(projectileEntity, projectile);
 				else
 					ApplyDirectImpact(projectile);
@@ -39,7 +53,7 @@ namespace ECS.Systems.Battle.Skills
 
 		private void ApplyAreaImpact(int projectileEntity, ProjectileComponent projectile)
 		{
-			var aoe = _world.GetPool<AoeSkillComponent>().Get(projectileEntity);
+			var aoe = _aoePool.Get(projectileEntity);
 			var hits = Physics.OverlapSphere(projectile.TargetPosition, aoe.Radius, projectile.LayerMask);
 			_damagedTargets.Clear();
 			foreach (var collider in hits)
@@ -48,7 +62,7 @@ namespace ECS.Systems.Battle.Skills
 				if (!hitable || !hitable.gameObject.activeInHierarchy || !_damagedTargets.Add(hitable.Entity))
 					continue;
 
-				if (!_world.GetPool<HealthComponent>().Has(hitable.Entity))
+				if (!_healthPool.Has(hitable.Entity))
 					continue;
 
 				var hitPoint = collider.ClosestPoint(projectile.TargetPosition);
@@ -59,11 +73,10 @@ namespace ECS.Systems.Battle.Skills
 
 		private void ApplyDirectImpact(ProjectileComponent projectile)
 		{
-			var hitablePool = _world.GetPool<MonoReference<HitableMono>>();
-			if (!hitablePool.Has(projectile.TargetEntity))
+			if (!_hitablePool.Has(projectile.TargetEntity))
 				return;
 
-			var hitable = hitablePool.Get(projectile.TargetEntity).Reference;
+			var hitable = _hitablePool.Get(projectile.TargetEntity).Reference;
 			if (!hitable || !hitable.gameObject.activeInHierarchy)
 				return;
 
@@ -77,15 +90,15 @@ namespace ECS.Systems.Battle.Skills
 		{
 			var appStateLifetime = StateMachineHelper.GetAppStateLifetime(_world);
 			var hitEntity = _world.NewEntity(appStateLifetime);
-			ref var hitRequest = ref _world.GetPool<HitRequest>().Add(hitEntity);
+			ref var hitRequest = ref _hitRequestPool.Add(hitEntity);
 			hitRequest.SourceEntity = projectile.SourceEntity;
 			hitRequest.TargetEntity = targetEntity;
 			hitRequest.HitPoint = hitPoint;
 			hitRequest.HitNormal = hitNormal;
 
 			var damageEntity = _world.NewEntity(targetEntity);
-			ref var damageRequest = ref _world.GetPool<DamageRequest>().Add(damageEntity);
-			damageRequest.SourceEntity = _world.GetPool<ChildComponent>().Get(projectile.SourceEntity).OwnerEntity;
+			ref var damageRequest = ref _damageRequestPool.Add(damageEntity);
+			damageRequest.SourceEntity = _childPool.Get(projectile.SourceEntity).OwnerEntity;
 			damageRequest.TargetEntity = targetEntity;
 			damageRequest.DamageValue = projectile.Damage * damageMultiplier;
 		}
