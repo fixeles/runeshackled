@@ -14,19 +14,19 @@ namespace ECS.Systems.Battle.Triggers
 		private readonly EcsPool<PlayerCharacter> _playerPool;
 		private readonly EcsPool<ChildComponent> _childPool;
 		private readonly EcsPool<TriggerId> _triggerPool;
-		private readonly EcsPool<UseRequest> _useRequestPool;
+		private readonly EcsPool<TriggeredTag> _triggeredPool;
 
 		[Inject]
 		public OnKillTriggerSystem(EcsWorld world)
 		{
 			_world = world;
 			_deathFilter = world.Filter<DeathRequest>().End();
-			_triggerSkillFilter = world.Filter<TriggerId>().Exc<UseRequest>().End();
+			_triggerSkillFilter = world.Filter<TriggerId>().Exc<TriggeredTag>().Exc<UseRequest>().End();
 			_deathPool = world.GetPool<DeathRequest>();
 			_playerPool = world.GetPool<PlayerCharacter>();
 			_childPool = world.GetPool<ChildComponent>();
 			_triggerPool = world.GetPool<TriggerId>();
-			_useRequestPool = world.GetPool<UseRequest>();
+			_triggeredPool = world.GetPool<TriggeredTag>();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -47,7 +47,7 @@ namespace ECS.Systems.Battle.Triggers
 						|| _childPool.Get(skillEntity).OwnerEntity != ownerEntity)
 						continue;
 
-					_useRequestPool.Add(skillEntity);
+					_triggeredPool.Add(skillEntity);
 				}
 			}
 		}
