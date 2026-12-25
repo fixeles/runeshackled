@@ -61,18 +61,19 @@ namespace ECS.Systems.Battle
 				foreach (var difficultyEntity in _difficultyFilter)
 					difficulty = _difficultyPool.Get(difficultyEntity).Value.Value;
 
-				var spawnBudget = _cms.GameConfig.GetEnemySpawnBudget(difficulty + 1);
-				var enemyConfig = _cms.GameConfig.CombatUnits.Get(encounter.EnemyId);
-				while (enemyConfig.SpawnCost <= spawnBudget)
+				var spawnedEntities = SpawnHelper.SpawnEnemiesByDifficulty(
+					lifetime,
+					_world,
+					_cms.GameConfig,
+					difficulty + 1,
+					0,
+					_playerFilter,
+					_positionPool);
+
+				foreach (var enemyEntity in spawnedEntities)
 				{
-					var spawnPosition = SpawnHelper.GetEnemySpawnPosition(
-						_playerFilter,
-						_positionPool,
-						enemyConfig);
-					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition);
 					_world.GetPool<LevelTarget>().Add(enemyEntity);
 					_world.GetPool<EncounterEnemyComponent>().Add(enemyEntity).EncounterEntity = encounterEntity;
-					spawnBudget -= enemyConfig.SpawnCost;
 				}
 
 				_world.GetPool<InProgress>().Add(encounterEntity);
