@@ -2,7 +2,6 @@ using Database;
 using ECS.Components;
 using ECS.Mono;
 using Leopotam.EcsLite;
-using UnityEngine;
 using VContainer;
 
 namespace ECS.Systems.Battle
@@ -69,8 +68,7 @@ namespace ECS.Systems.Battle
 					var spawnPosition = SpawnHelper.GetEnemySpawnPosition(
 						_playerFilter,
 						_positionPool,
-						enemyConfig,
-						Vector3.zero);
+						enemyConfig);
 					var enemyEntity = SpawnHelper.SpawnEnemy(lifetime, _world, encounter.EnemyId, spawnPosition);
 					_world.GetPool<LevelTarget>().Add(enemyEntity);
 					_world.GetPool<EncounterEnemyComponent>().Add(enemyEntity).EncounterEntity = encounterEntity;
