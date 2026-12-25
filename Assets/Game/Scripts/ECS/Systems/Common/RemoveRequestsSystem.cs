@@ -20,6 +20,7 @@ namespace ECS.Systems.Common
 			AddRequest<UseRequest>();
 			AddRequest<HitRequest>();
 			AddRequest<DamageRequest>();
+			AddRequest<KillRequest>();
 			AddRequest<DeathRequest>();
 		}
 
