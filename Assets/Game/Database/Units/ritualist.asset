@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6519366489f04bd78004f6c4c06bfc02, type: 3}
   m_Name: ritualist
   m_EditorClassIdentifier: Assembly-CSharp::Database.CombatUnitConfig
+  <SpawnCost>k__BackingField: 3
   <Health>k__BackingField: 250
   <AggroRadius>k__BackingField: 8
   <Skills>k__BackingField: 01000000
