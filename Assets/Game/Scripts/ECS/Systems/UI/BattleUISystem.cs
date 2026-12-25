@@ -1,7 +1,5 @@
-using System.Collections.Generic;
 using Database;
 using ECS.Components;
-using Enum;
 using FPS.Pool;
 using FPS.UI;
 using Leopotam.EcsLite;
@@ -21,9 +19,18 @@ namespace ECS.Systems.UI
 		private readonly EcsFilter _difficultyTimerFilter;
 		private readonly EcsFilter _windowFilter;
 		private readonly EcsFilter _skillViewFilter;
+		private readonly EcsPool<DifficultyComponent> _difficultyPool;
+		private readonly EcsPool<HealthComponent> _healthPool;
+		private readonly EcsPool<SkillsOwner> _skillsOwnerPool;
+		private readonly EcsPool<MonoReference<UISkillView>> _skillViewPool;
+		private readonly EcsPool<SkillId> _skillIdPool;
+		private readonly EcsPool<MonoReference<UIBattleWindow>> _battleWindowPool;
+		private readonly EcsPool<TimerComponent> _timerPool;
+		private readonly EcsPool<CooldownComponent> _cooldownPool;
 
 		[Inject]
-		public BattleUISystem(IUIService uiService, EcsWorld ecsWorld, IObjectPool objectPool, CMS cms) : base(uiService)
+		public BattleUISystem(IUIService uiService, EcsWorld ecsWorld, IObjectPool objectPool, CMS cms)
+			: base(ecsWorld, uiService)
 		{
 			_ecsWorld = ecsWorld;
 			_objectPool = objectPool;
@@ -32,42 +39,47 @@ namespace ECS.Systems.UI
 			_difficultyTimerFilter = ecsWorld.Filter<TimerComponent>().Inc<DifficultyComponent>().End();
 			_windowFilter = ecsWorld.Filter<WindowComponent>().Inc<MonoReference<UIBattleWindow>>().End();
 			_skillViewFilter = ecsWorld.Filter<SkillId>().Inc<MonoReference<UISkillView>>().End();
+			_difficultyPool = ecsWorld.GetPool<DifficultyComponent>();
+			_healthPool = ecsWorld.GetPool<HealthComponent>();
+			_skillsOwnerPool = ecsWorld.GetPool<SkillsOwner>();
+			_skillViewPool = ecsWorld.GetPool<MonoReference<UISkillView>>();
+			_skillIdPool = ecsWorld.GetPool<SkillId>();
+			_battleWindowPool = ecsWorld.GetPool<MonoReference<UIBattleWindow>>();
+			_timerPool = ecsWorld.GetPool<TimerComponent>();
+			_cooldownPool = ecsWorld.GetPool<CooldownComponent>();
 		}
 
 		protected override void OnShow(UIBattleWindow window, int entity)
 		{
 			foreach (var difficultyEntity in _difficultyTimerFilter)
 			{
-				var difficulty = _ecsWorld.GetPool<DifficultyComponent>().Get(difficultyEntity);
+				var difficulty = _difficultyPool.Get(difficultyEntity);
 				difficulty.Value.Advise(window.gameObject.GetLifetime(), window.UpdateDifficulty);
 			}
 
-			var healthPool = _ecsWorld.GetPool<HealthComponent>();
-
 			foreach (var playerEntity in _playerFilter)
 			{
-				ref var health = ref healthPool.Get(playerEntity);
+				ref var health = ref _healthPool.Get(playerEntity);
 				health.HealthChangedEvent += window.UpdateHealthBar;
 				window.UpdateHealthBar(health.CurrentHealth, health.MaxHealth);
 
-				CreateSkillViews(window, playerEntity, entity);
+				CreateSkillViews(window, playerEntity);
 			}
 		}
 
-		private void CreateSkillViews(UIBattleWindow window, int playerEntity, int windowEntity)
+		private void CreateSkillViews(UIBattleWindow window, int playerEntity)
 		{
-			var skills = _ecsWorld.GetPool<SkillsOwner>().Get(playerEntity).SkillsEntities;
-			var skillViewPool = _ecsWorld.GetPool<MonoReference<UISkillView>>();
+			var skills = _skillsOwnerPool.Get(playerEntity).SkillsEntities;
 
 			foreach (var skillEntity in skills)
 			{
-				var skillId = _ecsWorld.GetPool<SkillId>().Get(skillEntity);
+				var skillId = _skillIdPool.Get(skillEntity);
 				var config = _cms.GameConfig.Skills.Get(skillId);
 				var view = _objectPool.Get<UISkillView>(_ecsWorld.GetEntityLifetime(skillEntity));
 				view.Icon = config.Icon;
 				view.FillAmount = 0;
 
-				skillViewPool.Add(skillEntity).Reference = view;
+				_skillViewPool.Add(skillEntity).Reference = view;
 				window.AddSkill(view);
 			}
 		}
@@ -79,11 +91,11 @@ namespace ECS.Systems.UI
 
 			foreach (var windowEntity in _windowFilter)
 			{
-				var window = _ecsWorld.GetPool<MonoReference<UIBattleWindow>>().Get(windowEntity).Reference;
+				var window = _battleWindowPool.Get(windowEntity).Reference;
 				foreach (var entity in _difficultyTimerFilter)
 				{
-					var timer = _ecsWorld.GetPool<TimerComponent>().Get(entity);
-					var completedLoops = _ecsWorld.GetPool<DifficultyComponent>().Get(entity).Value.Value;
+					var timer = _timerPool.Get(entity);
+					var completedLoops = _difficultyPool.Get(entity).Value.Value;
 					var totalSeconds = Mathf.FloorToInt(completedLoops * timer.LoopTime + timer.LoopTime - timer.TimeLeft);
 
 					window.UpdateBattleTimer($" {totalSeconds / 60:00}:{totalSeconds % 60:00}");
@@ -93,19 +105,15 @@ namespace ECS.Systems.UI
 
 		private void UpdateSkillCooldowns()
 		{
-			var skillIdPool = _ecsWorld.GetPool<SkillId>();
-			var cooldownPool = _ecsWorld.GetPool<CooldownComponent>();
-			var viewPool = _ecsWorld.GetPool<MonoReference<UISkillView>>();
-
 			foreach (var skillEntity in _skillViewFilter)
 			{
-				var skillId = skillIdPool.Get(skillEntity);
+				var skillId = _skillIdPool.Get(skillEntity);
 				var cooldownDuration = _cms.GameConfig.Skills.Get(skillId).Cooldown;
-				var fillAmount = cooldownPool.Has(skillEntity) && cooldownDuration > 0
-					? cooldownPool.Get(skillEntity).TimeLeft / cooldownDuration
+				var fillAmount = _cooldownPool.Has(skillEntity) && cooldownDuration > 0
+					? _cooldownPool.Get(skillEntity).TimeLeft / cooldownDuration
 					: 0;
 
-				viewPool.Get(skillEntity).Reference.FillAmount = fillAmount;
+				_skillViewPool.Get(skillEntity).Reference.FillAmount = fillAmount;
 			}
 		}
 	}
