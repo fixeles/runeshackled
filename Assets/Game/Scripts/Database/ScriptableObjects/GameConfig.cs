@@ -1,16 +1,15 @@
 ﻿using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Database
 {
 	public class GameConfig : ScriptableObject
 	{
-		[FormerlySerializedAs("_enemySpawnByDifficulty")]
-		[SerializeField] private AnimationCurve _enemyCountByDifficulty;
+		[SerializeField] private AnimationCurve _enemySpawnBudgetByDifficulty;
 		[field: SerializeField] public CombatUnits CombatUnits { get; private set; }
+		[field: SerializeField, Min(1)] public int DifficultyIncreaseInterval { get; private set; } = 60;
 		[field: SerializeField] public Skills Skills { get; private set; }
 		[field: SerializeField] public Weapons Weapons { get; private set; }
-		
-		public int GetTargetEnemyCount(int difficulty) => Mathf.RoundToInt(_enemyCountByDifficulty.Evaluate(difficulty));
+
+		public int GetEnemySpawnBudget(int difficulty) => Mathf.RoundToInt(_enemySpawnBudgetByDifficulty.Evaluate(difficulty));
 	}
 }

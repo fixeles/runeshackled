@@ -50,7 +50,7 @@ namespace ECS.Systems.Battle
 			foreach (var difficultyEntity in _difficultyFilter)
 			{
 				var difficulty = _difficultyPool.Get(difficultyEntity).Value.Value;
-				var targetEnemyCount = _cms.GameConfig.GetTargetEnemyCount(difficulty);
+				var targetEnemyCount = _cms.GameConfig.GetEnemySpawnBudget(difficulty);
 				var aliveEnemyCount = 0;
 
 				foreach (var enemyEntity in _enemyFilter)
