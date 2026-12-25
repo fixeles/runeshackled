@@ -55,7 +55,6 @@ namespace ECS.Systems.Battle
 				if (levelTargetPool.Has(encounterEntity))
 					levelTargetPool.Del(encounterEntity);
 
-				var encounter = _world.GetPool<MonoReference<BattleEncounterMono>>().Get(encounterEntity).Reference;
 				var lifetime = _world.GetEntityLifetime(encounterEntity);
 				var difficulty = 0;
 				foreach (var difficultyEntity in _difficultyFilter)
