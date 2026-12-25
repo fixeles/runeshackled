@@ -12,7 +12,7 @@ namespace ECS.Systems.UI
 		private readonly EcsWorld _world;
 
 		[Inject]
-		public HubUISystem(IObjectResolver resolver, IUIService uiService, EcsWorld world) : base(uiService)
+		public HubUISystem(IObjectResolver resolver, IUIService uiService, EcsWorld world) : base(world, uiService)
 		{
 			_resolver = resolver;
 			_world = world;
