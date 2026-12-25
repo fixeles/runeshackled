@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Database;
 using ECS.Components;
 using ECS.FSM;
@@ -90,7 +90,11 @@ namespace ECS.Systems.Battle
 
 						var selectedUnitId = affordableUnitIds[Random.Range(0, affordableUnitIds.Count)];
 						var selectedConfig = _cms.GameConfig.CombatUnits.Get(selectedUnitId);
-						var spawnPosition = GetEnemySpawnPosition(selectedConfig, Vector3.zero);
+						var spawnPosition = SpawnHelper.GetEnemySpawnPosition(
+							_playerFilter,
+							_positionPool,
+							selectedConfig,
+							Vector3.zero);
 						SpawnHelper.SpawnEnemy(
 							_world.GetEntityLifetime(spawnerEntity),
 							_world,
@@ -103,22 +107,6 @@ namespace ECS.Systems.Battle
 					_cooldownPool.Add(spawnerEntity).TimeLeft = SpawnCheckInterval;
 				}
 			}
-		}
-
-		private Vector3 GetEnemySpawnPosition(CombatUnitConfig config, Vector3 fallbackPosition)
-		{
-			foreach (var playerEntity in _playerFilter)
-			{
-				var playerPosition = _positionPool.Get(playerEntity).Value;
-				var direction = Random.insideUnitCircle.normalized;
-				if (direction.sqrMagnitude == 0)
-					direction = Vector2.right;
-
-				var spawnDistance = Mathf.Max(0, config.AggroRadius - 0.1f);
-				return playerPosition + new Vector3(direction.x, 0, direction.y) * spawnDistance;
-			}
-
-			return fallbackPosition;
 		}
 	}
 }
