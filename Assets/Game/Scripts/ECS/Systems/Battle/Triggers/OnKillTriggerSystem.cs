@@ -10,6 +10,7 @@ namespace ECS.Systems.Battle.Triggers
 		private readonly EcsWorld _world;
 		private readonly EcsFilter _killFilter;
 		private readonly EcsFilter _triggerSkillFilter;
+		private readonly EcsPool<KillRequest> _killPool;
 		private readonly EcsPool<PlayerCharacter> _playerPool;
 		private readonly EcsPool<ChildComponent> _childPool;
 		private readonly EcsPool<TriggerId> _triggerPool;
@@ -21,6 +22,7 @@ namespace ECS.Systems.Battle.Triggers
 			_world = world;
 			_killFilter = world.Filter<KillRequest>().End();
 			_triggerSkillFilter = world.Filter<TriggerId>().Exc<UseRequest>().End();
+			_killPool = world.GetPool<KillRequest>();
 			_playerPool = world.GetPool<PlayerCharacter>();
 			_childPool = world.GetPool<ChildComponent>();
 			_triggerPool = world.GetPool<TriggerId>();
@@ -31,7 +33,7 @@ namespace ECS.Systems.Battle.Triggers
 		{
 			foreach (var killEntity in _killFilter)
 			{
-				var sourceEntity = _world.GetPool<KillRequest>().Get(killEntity).SourceEntity;
+				var sourceEntity = _killPool.Get(killEntity).SourceEntity;
 				var ownerEntity = _playerPool.Has(sourceEntity)
 					? sourceEntity
 					: _childPool.Has(sourceEntity) ? _childPool.Get(sourceEntity).OwnerEntity : -1;
