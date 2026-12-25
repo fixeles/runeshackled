@@ -1,5 +1,6 @@
 using Database;
 using ECS.Components;
+using Enum;
 using FPS.Pool;
 using FPS.UI;
 using Leopotam.EcsLite;
