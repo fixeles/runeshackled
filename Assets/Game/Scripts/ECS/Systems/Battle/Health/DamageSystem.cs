@@ -11,7 +11,6 @@ namespace ECS.Systems.Battle.Health
 		private readonly EcsPool<DamageRequest> _damagePool;
 		private readonly EcsPool<HealthComponent> _healthPool;
 		private readonly EcsPool<DeathRequest> _deathPool;
-		private readonly EcsPool<KillRequest> _killPool;
 
 		[Inject]
 		public DamageSystem(EcsWorld world)
@@ -21,7 +20,6 @@ namespace ECS.Systems.Battle.Health
 			_damagePool = _world.GetPool<DamageRequest>();
 			_healthPool = _world.GetPool<HealthComponent>();
 			_deathPool = _world.GetPool<DeathRequest>();
-			_killPool = _world.GetPool<KillRequest>();
 		}
 
 		public void Run(IEcsSystems systems)
@@ -35,10 +33,8 @@ namespace ECS.Systems.Battle.Health
 				if (targetHealth.CurrentHealth > 0 || _deathPool.Has(request.TargetEntity))
 					continue;
 
-				_deathPool.Add(request.TargetEntity);
-				ref var killRequest = ref _killPool.Add(request.TargetEntity);
-				killRequest.SourceEntity = request.SourceEntity;
-				killRequest.TargetEntity = request.TargetEntity;
+				ref var deathRequest = ref _deathPool.Add(request.TargetEntity);
+				deathRequest.SourceEntity = request.SourceEntity;
 			}
 		}
 	}
