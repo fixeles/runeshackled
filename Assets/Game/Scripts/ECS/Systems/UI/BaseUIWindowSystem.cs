@@ -2,38 +2,40 @@ using Cysharp.Threading.Tasks;
 using ECS.Components;
 using FPS.UI;
 using Leopotam.EcsLite;
+using VContainer;
 
 namespace ECS.Systems.UI
 {
-	public abstract class BaseUIWindowSystem<T> : IEcsRunSystem, IEcsInitSystem where T : UIWindow
+	public abstract class BaseUIWindowSystem<T> : IEcsRunSystem where T : UIWindow
 	{
+		private readonly EcsWorld _world;
 		private readonly IUIService _uiService;
-		private EcsFilter _filter;
+		private readonly EcsFilter _filter;
+		private readonly EcsPool<OpenWindowRequest<T>> _openWindowRequestPool;
+		private readonly EcsPool<MonoReference<T>> _monoReferencePool;
 
-		protected BaseUIWindowSystem(IUIService uiService)
+		protected BaseUIWindowSystem(EcsWorld world, IUIService uiService)
 		{
+			_world = world;
 			_uiService = uiService;
-		}
-
-		public void Init(IEcsSystems systems)
-		{
-			_filter = systems.GetWorld().Filter<WindowComponent>().Inc<OpenWindowRequest<T>>().End();
+			_filter = world.Filter<WindowComponent>().Inc<OpenWindowRequest<T>>().End();
+			_openWindowRequestPool = world.GetPool<OpenWindowRequest<T>>();
+			_monoReferencePool = world.GetPool<MonoReference<T>>();
 		}
 
 		public virtual void Run(IEcsSystems systems)
 		{
 			foreach (var entity in _filter)
 			{
-				systems.GetWorld().GetPool<OpenWindowRequest<T>>().Del(entity);
-				ShowWindow(systems, entity).Forget();
+				_openWindowRequestPool.Del(entity);
+				ShowWindow(entity).Forget();
 			}
 		}
 
-		private async UniTaskVoid ShowWindow(IEcsSystems systems, int entity)
+		private async UniTaskVoid ShowWindow(int entity)
 		{
-			var window = await _uiService.Show<T>(systems.GetWorld().GetEntityLifetime(entity));
-
-			systems.GetWorld().GetPool<MonoReference<T>>().Add(entity).Reference = window;
+			var window = await _uiService.Show<T>(_world.GetEntityLifetime(entity));
+			_monoReferencePool.Add(entity).Reference = window;
 			OnShow(window, entity);
 		}
 
